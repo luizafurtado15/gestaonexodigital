@@ -7,7 +7,7 @@
 <title>Nexo Digital Gestão</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: barra lateral escura fixa (navegação do sistema) + área de trabalho clara; no celular a navegação vira faixa de abas no topo */
 :root {
@@ -16,7 +16,7 @@
   --s-todo: #c3e9e3; --s-doing: #35b8a8; --s-done: #0b6a61;
   --side: #1a3a51; --side-ink: #eef4f7; --side-muted: #93abbb;
   --ok: #1d8a5b; --ok-soft: #e3f3eb; --warn: #b8730c; --warn-soft: #fbf0dc; --bad: #c43d2c; --bad-soft: #fbe6e3;
-  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
   --body: "Manrope", "Helvetica Neue", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
@@ -41,7 +41,7 @@ body { margin: 0; } [hidden] { display: none !important; } img { max-width: 100%
   padding-block: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .cover-box { width: min(380px, 100%); display: grid; gap: 18px; }
 .cover-box img { width: 190px; margin-left: -10px; }
-.cover-box h1 { color: var(--side-ink); font-size: 40px; }
+.cover-box h1 { color: var(--side-ink); font-size: 32px; }
 .cover-box h1 em { color: var(--teal-a); }
 .cover-box p { margin: 0; color: var(--side-muted); }
 .cover form { display: grid; gap: 12px; }
@@ -76,13 +76,14 @@ nav.menu { display: grid; gap: 2px; }
 .menu .lock { font-size: 11px; color: var(--side-muted); }
 .side .foot { margin-top: auto; font-size: 12px; color: var(--side-muted); }
 
-main { min-width: 0; padding-block: 28px 64px; padding-left: max(16px, 3vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 3vw); display: grid; gap: 22px; align-content: start; }
+main > * { min-width: 0; }
+main { grid-template-columns: minmax(0, 1fr); min-width: 0; padding-block: 28px 64px; padding-left: max(16px, 3vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 3vw); display: grid; gap: 22px; align-content: start; }
 .crumb { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 20px; }
-h1 { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 4.6vw, 52px); line-height: 1; margin: 6px 0 0; letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw, 42px); line-height: 1.1; margin: 6px 0 0; letter-spacing: -0.02em; text-wrap: balance; }
 h1 em { font-style: italic; color: var(--accent); }
 .lede { color: var(--muted); margin: 8px 0 0; max-width: 62ch; }
-h2 { font-size: 15px; font-weight: 700; margin: 0; }
+h2 { font-family: var(--display); font-size: 15px; font-weight: 700; margin: 0; }
 .status { font-size: 13px; color: var(--muted); }
 .status.err { color: var(--bad); }
 
@@ -113,7 +114,7 @@ h2 { font-size: 15px; font-weight: 700; margin: 0; }
 .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; }
 .flow .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .flow .l { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
-.big { font-family: var(--display); font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.big { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
 
 .list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 9px 8px; border-radius: 10px; border: 0; background: transparent; text-align: left; width: 100%; }
@@ -155,7 +156,7 @@ button.row:hover { background: var(--soft); }
 .client { text-align: left; border-top: 4px solid var(--c); }
 a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items: center; }
 a.btn.primary { color: #ffffff; }
-.client .name { font-family: var(--display); font-size: 26px; line-height: 1.05; }
+.client .name { font-family: var(--display); font-weight: 700; font-size: 21px; line-height: 1.15; }
 .client dl { display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; margin: 0; font-size: 13px; }
 .client dt { color: var(--muted); }
 .client dd { margin: 0; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
@@ -172,7 +173,7 @@ dialog.drawer { border: 0; padding: 0; margin: 0 0 0 auto; height: 100%; max-hei
 dialog.drawer::backdrop { background: rgba(10,12,16,0.35); }
 .drawer form { display: grid; gap: 14px; padding-block: max(22px, env(safe-area-inset-top, 0px)) 22px; padding-left: 22px; padding-right: max(22px, env(safe-area-inset-right, 0px)); }
 .drawer .dhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.drawer h3 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 0; }
+.drawer h3 { font-family: var(--display); font-weight: 700; font-size: 22px; margin: 0; }
 .field { display: grid; gap: 5px; }
 .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
 .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 9px 11px; }
@@ -204,12 +205,12 @@ label.btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .prog i { display: block; height: 100%; width: var(--p, 0%); background: linear-gradient(90deg, var(--teal-a), var(--teal-b)); border-radius: 99px; }
 .pillars { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .pillar { display: grid; gap: 8px; align-content: start; }
-.pillar .pn { font-family: var(--display); font-size: 40px; line-height: 0.9; color: var(--accent); }
-.pillar h3 { margin: 0; font-size: 15px; }
+.pillar .pn { font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 0.9; color: var(--accent); }
+.pillar h3 { margin: 0; font-family: var(--display); font-size: 15px; font-weight: 700; }
 .pillar p { margin: 0; font-size: 13px; color: var(--muted); }
 .phase { display: grid; gap: 10px; }
 .phase .ph h2 { display: flex; gap: 10px; align-items: baseline; }
-.phase .ph h2 .pn { font-family: var(--display); font-weight: 400; font-size: 28px; color: var(--accent); }
+.phase .ph h2 .pn { font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--accent); }
 .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .checks label { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; cursor: pointer; }
 .checks label:hover { background: var(--soft); }
@@ -220,6 +221,29 @@ label.btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.notice { display: block; width: 100%; text-align: left; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); border-radius: 12px; padding: 12px 16px; font-size: 14px; }
+.btn.eye { display: inline-flex; align-items: center; padding: 7px 10px; }
+.ghostcard { border-style: dashed; background: transparent; opacity: 0.85; }
+.agenda { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #ffffff; }
+.agenda iframe { display: block; width: 100%; height: 560px; border: 0; }
+#printarea { display: none; }
+@media print {
+  .app, dialog, .cover { display: none !important; }
+  body { background: #ffffff; color: #111111; }
+  #printarea { display: block; font-family: var(--body); color: #111111; padding: 0 8mm; }
+  .pr-head { display: flex; gap: 18px; align-items: center; background: #1a3a51; color: #ffffff; padding: 16px 20px; border-radius: 10px; margin-bottom: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pr-head img { width: 120px; }
+  .pr-head h1 { font-family: var(--display); font-size: 24px; margin: 2px 0; color: #ffffff; }
+  .pr-k { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #5b6b78; }
+  .pr-head .pr-k { color: #b6f0e6; }
+  .pr-post { border: 1px solid #d5dde3; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; break-inside: avoid; }
+  .pr-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; margin-bottom: 6px; }
+  .pr-meta span { color: #5b6b78; white-space: nowrap; }
+  .pr-f p { margin: 2px 0 8px; font-size: 12px; white-space: pre-line; }
+  .pr-ok { font-size: 11px; color: #5b6b78; border-top: 1px dashed #d5dde3; padding-top: 6px; }
+  .pr-foot { font-size: 10px; color: #5b6b78; text-align: right; margin-top: 8px; }
+}
+.plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .donuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
 .donut { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 14px; background: var(--soft); text-align: left; border: 0; width: 100%; }
 .donut svg { width: 104px; height: 104px; display: block; }
@@ -231,7 +255,7 @@ label.btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .mx { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .mxq { border-top: 4px solid var(--qc); }
 .mxq .qk { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--qc); }
-.mxq h2 { font-family: var(--display); font-weight: 400; font-size: 28px; color: var(--qc); }
+.mxq h2 { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--qc); }
 .mq1 { --qc: #8a3fb0; } .mq2 { --qc: var(--accent); } .mq3 { --qc: var(--warn); } .mq4 { --qc: var(--bad); }
 .task { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 8px; border-radius: 10px; }
 .task:hover { background: var(--soft); }
@@ -249,7 +273,10 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
 .note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 12px; max-width: 75ch; }
 
 @media (max-width: 900px) {
-  .app { grid-template-columns: 1fr; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .app > * { min-width: 0; }
+  .side .foot.who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .side .who #who-email { flex: 1 1 100%; }
   aside.side { position: static; height: auto; padding-block: 14px 10px; padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 10px; }
   .side .foot, .menu .group { display: none; }
   nav.menu { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
@@ -267,12 +294,14 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     <nav class="menu" id="menu" aria-label="Seções">
       <div class="group">Geral</div>
       <button type="button" data-view="geral">Visão geral</button>
+      <button type="button" data-view="avisos">Avisos <span class="badge" id="b-avisos"></span></button>
       <button type="button" data-view="matriz" id="nav-matriz" hidden>Minha matriz <span class="lock">só você</span></button>
       <button type="button" data-view="equipe">Equipe <span class="badge" id="b-equipe"></span></button>
       <div class="group">Conteúdo</div>
       <button type="button" data-view="conteudo">Conteúdo <span class="badge" id="b-conteudo"></span></button>
       <button type="button" data-view="aprovacao">Aprovação <span class="badge" id="b-aprovacao"></span></button>
       <button type="button" data-view="painel">Painel por cliente</button>
+      <button type="button" data-view="videos">Vídeos <span class="badge" id="b-videos"></span></button>
       <div class="group">Método iMed</div>
       <button type="button" data-view="medico">Marketing médico <span class="badge" id="b-medico"></span></button>
       <div class="group">Operação</div>
@@ -291,6 +320,8 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
 </div>
 
 <dialog class="drawer" id="drawer"><form id="dform" method="dialog"></form></dialog>
+
+<div id="printarea" aria-hidden="true"></div>
 
 <section class="cover" id="cover">
   <div class="cover-box">
@@ -313,8 +344,9 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
 
 <script>
 (function () {
-  const ST = [["pauta", "Pauta"], ["texto", "Roteiro e legenda"], ["producao", "Produção"], ["aprovacao", "Aprovação do cliente"], ["aprovado", "Aprovado"], ["agendado", "Agendado"], ["publicado", "Publicado"]];
-  const STN = Object.fromEntries(ST);
+  const ST = [["pauta", "Pauta"], ["texto", "Roteiro e legenda"], ["producao", "Produção"], ["aprovacao", "Aprovação do cliente"], ["aprovado", "Aprovado"], ["agendado", "Programar"], ["trafego", "Tráfego"]];
+  const STN = Object.fromEntries(ST); STN.publicado = "Programar";
+  const stOf = (p) => p.status === "publicado" ? "agendado" : (p.status || "pauta");
   const FORMATS = ["Post", "Carrossel", "Reels", "Stories", "Vídeo"];
   const PEOPLE = ["Luiza", "Vitor", "Maju", "Apresentadores", "Cliente"];
   const TR_KIND = ["Demanda", "Campanha", "Acompanhamento", "Atualização"];
@@ -392,7 +424,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   const QN = { 1: ["Importante e urgente", "Faça agora"], 2: ["Importante, não urgente", "Agende"], 3: ["Urgente, não importante", "Delegue"], 4: ["Nem urgente nem importante", "Elimine"] };
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-  const S = { matriz: [], demandas: [], person: null, mxDel: null, clients: [], posts: [], traffic: [], fin: [], finrec: [], brand: {}, metrics: {}, medicos: [], med: null, medMonth: null, owner: false, ready: false, err: "",
+  const S = { ideias: [], notifs: [], hideMoney: false, planMode: null, sendConfirm: null, findocs: [], finclient: {}, finTab: null, psel: new Set(), plan: null, pcTab: null, pcMonth: null, matriz: [], demandas: [], person: null, mxDel: null, clients: [], posts: [], traffic: [], fin: [], finrec: [], brand: {}, metrics: {}, medicos: [], med: null, medMonth: null, owner: false, ready: false, err: "",
     view: "geral", filter: "all", mode: "quadro", calMonth: null, finMonth: null, confirmDel: false, pc: null, rmPending: null, uploading: false };
   let db = null, assets = null;
 
@@ -405,8 +437,9 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   const thisMonth = () => today().slice(0, 7);
   const addMonth = (m, k) => { const [y, mo] = m.split("-").map(Number); const d = new Date(y, mo - 1 + k, 1); return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
   const monthLabel = (m) => { const [y, mo] = m.split("-").map(Number); return MES[mo - 1] + " de " + y; };
+  const capLabel = (m) => monthLabel(m).replace(/^./, (c) => c.toUpperCase());
   const dShort = (s) => { if (!s) return ""; const [y, m, d] = s.split("-"); return d + "/" + m; };
-  const brl = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const brl = (v) => S.hideMoney ? "R$ •••••" : (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const client = (id) => S.clients.find((c) => c.id === id);
   const cname = (id) => (client(id) || {}).name || "Sem cliente";
   const ccolor = (id) => (client(id) || {}).color || "var(--muted)";
@@ -421,7 +454,8 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     catch (e) { setErr("Não consegui salvar. Confira a conexão e tente de novo."); return false; }
   }
   async function patch(col, id, data) {
-    try { await db.collection(col).doc(id).update(data); } catch (e) { setErr("Não consegui salvar a mudança. Tente de novo."); }
+    try { await db.collection(col).doc(id).update(data); } catch (e) { setErr("Não consegui salvar a mudança. Tente de novo."); return; }
+    if (col === "posts" && data.status === "trafego") ensureTraffic(id);
   }
   async function del(col, id) {
     try { await db.collection(col).doc(id).delete(); } catch (e) { setErr("Não consegui apagar. Tente de novo."); }
@@ -496,7 +530,9 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     ], p, async (v) => {
       const data = Object.assign({}, p, v); delete data.id;
       if (!p.id) data.created = new Date().toISOString();
-      return save("posts", p.id, data);
+      const id = p.id || uid("p"); const ok = await save("posts", id, data);
+      if (ok && data.status === "trafego") setTimeout(() => ensureTraffic(id), 800);
+      return ok;
     }, p.id ? () => del("posts", p.id) : null);
   }
 
@@ -600,44 +636,41 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     const h = new Date().getHours();
     const hi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
     const t = today(), m = thisMonth();
-    const lim = iso(new Date(Date.now() + 7 * 864e5));
-    const todayPosts = S.posts.filter((p) => p.date === t && p.status !== "publicado");
-    const appr = S.posts.filter((p) => p.status === "aprovacao");
-    const next = S.posts.filter((p) => p.date && p.date >= t && p.date <= lim && p.status !== "publicado").sort(byDate);
-    const late = S.posts.filter((p) => p.date && p.date < t && !["agendado", "publicado"].includes(p.status));
+    const lateN = S.posts.filter((p) => p.date && p.date < t && !postDone(p)).length;
+    const apprN = S.posts.filter((p) => p.status === "aprovacao").length;
+    const plans = activePlans().filter((pl) => pl.m <= addMonth(m, 1));
     const mp = S.posts.filter((p) => monthOf(p.date) === m);
     const tr = S.traffic.filter((x) => x.status !== "feito");
+    const unread = myNotifs().filter((n) => !n.read).length;
     let fin = "";
     if (S.owner) {
       const fm = S.fin.filter((e) => monthOf(e.date) === m);
       const rec = fm.filter((e) => e.kind === "receber");
       const aR = rec.filter((e) => e.status !== "pago").reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const R = rec.filter((e) => e.status === "pago").reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      fin = '<section class="panel dark c4"><div class="ph"><h2>Financeiro de ' + esc(MES[new Date().getMonth()]) + '</h2><span class="k">só você vê</span></div>' +
+      fin = '<section class="panel dark c4"><div class="ph"><h2>Financeiro de ' + esc(MES[new Date().getMonth()]) + "</h2>" + eyeBtn() + "</div>" +
         '<div><div class="k">A receber</div><div class="big">' + brl(aR) + '</div></div><div class="muted">Recebido: ' + brl(R) + "</div>" +
         '<button type="button" class="btn" data-go="financeiro">Abrir financeiro</button></section>';
     }
     const dOpen = S.demandas.filter((d) => d.status !== "feito").sort((a, b) => byDate({ date: a.due }, { date: b.due }));
     const dLate = dOpen.filter((d) => d.due && d.due <= t).length;
     return '<div class="head"><div><div class="crumb">Geral / Visão geral</div><h1>' + hi + ", <em>" + esc(S.me || "equipe") + "</em></h1>" +
-      '<p class="lede">' + (todayPosts.length ? todayPosts.length + " conteúdo" + (todayPosts.length > 1 ? "s" : "") + " marcado" + (todayPosts.length > 1 ? "s" : "") + " para hoje. " : "Nenhum conteúdo marcado para hoje. ") +
+      '<p class="lede">' + plans.length + " planejamento" + (plans.length === 1 ? "" : "s") + " ativo" + (plans.length === 1 ? "" : "s") + ". " +
       (dOpen.length ? dOpen.length + " demanda" + (dOpen.length > 1 ? "s" : "") + " em aberto" + (dLate ? ", " + dLate + " vencendo hoje ou atrasada" + (dLate > 1 ? "s" : "") : "") + ". " : "") +
-      (appr.length ? appr.length + " esperando aprovação do cliente." : "") + (late.length ? " " + late.length + " conteúdo" + (late.length > 1 ? "s" : "") + " atrasado" + (late.length > 1 ? "s" : "") + "." : "") + '</p></div>' +
-      '<div class="toolbar"><button type="button" class="btn primary" data-new="dem">Nova demanda</button><button type="button" class="btn" data-new="post">Novo conteúdo</button><button type="button" class="btn" data-new="traffic">Demanda de tráfego</button></div></div>' +
+      (apprN ? apprN + " post" + (apprN > 1 ? "s" : "") + " com o cliente." : "") + (lateN ? " " + lateN + " post" + (lateN > 1 ? "s" : "") + " com data vencida." : "") + "</p></div>" +
+      '<div class="toolbar">' + (S.owner ? eyeBtn() : "") + '<button type="button" class="btn primary" data-new="dem">Nova demanda</button><button type="button" class="btn" data-new="post">Novo conteúdo</button><button type="button" class="btn" data-new="traffic">Demanda de tráfego</button></div></div>' +
+      (unread ? '<button type="button" class="notice" data-go="avisos"><b>' + unread + " aviso" + (unread > 1 ? "s" : "") + " novo" + (unread > 1 ? "s" : "") + "</b> · demandas disponíveis para você. Abrir avisos →</button>" : "") +
       '<div class="grid">' +
-      '<section class="panel ' + (S.owner ? "c8" : "c12") + '"><div class="ph"><h2>Fluxo de ' + esc(MES[new Date().getMonth()]) + '</h2><span class="k">' + mp.length + ' conteúdos no mês</span></div><div class="flow">' +
-      ST.map(([k, l]) => '<div><div class="n">' + mp.filter((p) => p.status === k).length + '</div><div class="l">' + esc(l) + "</div></div>").join("") + "</div></section>" + fin +
-      demFlow() + progressPanel() +
+      '<section class="panel ' + (S.owner ? "c8" : "c12") + '"><div class="ph"><h2>Fluxo de conteúdo de ' + esc(MES[new Date().getMonth()]) + '</h2><span class="k">' + mp.length + ' posts no mês</span></div><div class="flow">' +
+      ST.map(([k, l]) => '<div><div class="n">' + mp.filter((p) => stOf(p) === k).length + '</div><div class="l">' + esc(l) + "</div></div>").join("") + "</div></section>" + fin +
+      demFlow() + (S.owner ? agendaPanel() : "") + progressPanel() +
       '<section class="panel c7"><div class="ph"><h2>Demandas em aberto</h2><button type="button" class="btn ghost" data-go="demandas">Abrir demandas</button></div><ul class="list">' +
-      (dOpen.length ? dOpen.slice(0, 8).map(demListRow).join("") : '<li class="empty">Nenhuma demanda em aberto.</li>') + "</ul></section>" +
-      '<section class="panel c5"><div class="ph"><h2>Conteúdo · próximos 7 dias</h2><button type="button" class="btn ghost" data-go="conteudo">Calendário</button></div><ul class="list">' +
-      (next.length ? next.slice(0, 8).map(postRow).join("") : '<li class="empty">Nada marcado para os próximos 7 dias.</li>') + "</ul></section>" +
-      '<section class="panel c6"><div class="ph"><h2>Esperando aprovação</h2><span class="k">' + appr.length + '</span></div><ul class="list">' +
-      (appr.length ? appr.sort(byDate).slice(0, 6).map(postRow).join("") : '<li class="empty">Nenhum conteúdo com o cliente agora.</li>') + "</ul></section>" +
-      '<section class="panel c6"><div class="ph"><h2>Tráfego em aberto</h2><button type="button" class="btn ghost" data-go="trafego">Abrir tráfego</button></div><ul class="list">' +
-      (tr.length ? tr.slice(0, 6).map((x) => '<li><button type="button" class="row" data-traffic="' + x.id + '" style="--c:' + esc(ccolor(x.clientId)) + '"><span class="dot"></span><span class="t">' + esc(x.title) + '<div class="s">' + esc(cname(x.clientId)) + " · " + esc(x.kind || "") + "</div></span>" + trStatusPill(x.status) + "</button></li>").join("") : '<li class="empty">Nenhuma demanda aberta.</li>') +
-      "</ul></section>" +
-      (late.length ? '<section class="panel c12"><div class="ph"><h2>Conteúdos atrasados</h2><span class="pill bad">' + late.length + '</span></div><ul class="list">' + late.sort(byDate).slice(0, 6).map(postRow).join("") + "</ul></section>" : "") + "</div>";
+      (dOpen.length ? dOpen.slice(0, 6).map(demListRow).join("") : '<li class="empty">Nenhuma demanda em aberto.</li>') + "</ul>" + (dOpen.length > 6 ? '<button type="button" class="btn ghost" data-go="demandas">Ver as outras ' + (dOpen.length - 6) + "</button>" : "") + "</section>" +
+      '<section class="panel c5"><div class="ph"><h2>Planejamentos</h2><button type="button" class="btn ghost" data-go="conteudo">Abrir conteúdo</button></div>' +
+      (plans.length ? '<div style="display:grid;gap:8px">' + plans.slice(0, 5).map((pl) => planCard(pl)).join("") + "</div>" : '<p class="empty">Nenhum planejamento ativo.</p>') + "</section>" +
+      '<section class="panel c12"><div class="ph"><h2>Tráfego em aberto</h2><button type="button" class="btn ghost" data-go="trafego">Abrir tráfego</button></div><ul class="list">' +
+      (tr.length ? tr.slice(0, 6).map((x) => '<li><button type="button" class="row" data-traffic="' + x.id + '" style="--c:' + esc(ccolor(x.clientId)) + '"><span class="dot"></span><span class="t">' + esc(x.title) + '<div class="s">' + esc(cname(x.clientId)) + " · " + esc(x.kind || "") + "</div></span>" + trStatusPill(x.status) + "</button></li>").join("") : '<li class="empty">Nenhuma demanda de tráfego aberta.</li>') +
+      "</ul></section></div>";
   }
 
   // Fluxo de demandas do mês: pedidas no mês, situação atual das abertas e concluídas no mês
@@ -654,7 +687,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   // Progresso por cliente: conteúdos do mês + demandas abertas ou concluídas no mês
   function clientProgress(cid) {
     const m = thisMonth(); const r = { todo: 0, doing: 0, done: 0 };
-    for (const p of S.posts) if (p.clientId === cid && monthOf(p.date) === m) r[p.status === "pauta" || !p.status ? "todo" : ["aprovado", "agendado", "publicado"].includes(p.status) ? "done" : "doing"]++;
+    for (const p of S.posts) if (p.clientId === cid && monthOf(p.date) === m) r[p.status === "pauta" || !p.status ? "todo" : ["aprovado", "agendado", "publicado", "trafego"].includes(p.status) ? "done" : "doing"]++;
     for (const d of S.demandas) if (d.clientId === cid && (d.status !== "feito" || monthOf(d.doneAt) === m)) r[d.status === "feito" ? "done" : d.status === "afazer" ? "todo" : "doing"]++;
     return r;
   }
@@ -691,17 +724,20 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   }
 
   function vConteudo() {
-    const posts = visPosts();
+    const mode = ["planos", "calendario", "ideias"].includes(S.mode) ? S.mode : "planos";
+    const m = S.calMonth;
+    const monthNav = '<div class="toolbar"><button type="button" class="btn" data-cal="-1" aria-label="Mês anterior">←</button><h2>' + esc(capLabel(m)) + '</h2><button type="button" class="btn" data-cal="1" aria-label="Próximo mês">→</button></div>';
     let body;
-    if (S.mode === "quadro") {
-      body = '<div class="kanban-wrap"><div class="kanban">' + ST.map(([k, l]) => {
-        const items = posts.filter((p) => (p.status || "pauta") === k).sort(byDate);
-        return '<section class="col" data-col="' + k + '"><div class="ch"><span>' + esc(l) + '</span><span class="pill">' + items.length + "</span></div>" +
-          items.map((p) => '<button type="button" class="card" draggable="true" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="cl"><span class="dot"></span>' + esc(cname(p.clientId)) + '</span><span class="ct">' + esc(p.title) + '</span><span class="cm"><span class="pill">' + esc(p.format || "") + "</span>" + (p.date ? "<span>" + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (p.link ? '<span class="pill ok">no Drive</span>' : "") + "</span></button>").join("") +
-          "</section>";
-      }).join("") + "</div></div>";
-    } else {
-      const m = S.calMonth;
+    if (mode === "planos") {
+      const clients = S.clients.filter((c) => S.filter === "all" || c.id === S.filter);
+      const cards = clients.map((c) => {
+        const has = S.posts.some((p) => p.clientId === c.id && monthOf(p.date) === m);
+        return has ? planCard({ cid: c.id, m, posts: [] }) :
+          '<button type="button" class="card ghostcard" data-newpost="' + c.id + '" data-newpostm="' + m + '" style="--c:' + esc(c.color) + '"><span class="cl"><span class="dot"></span>' + esc(c.name) + '</span><span class="ct">Sem planejamento em ' + esc(MES[Number(m.slice(5)) - 1]) + '</span><span class="cm">+ Criar o primeiro post</span></button>';
+      }).join("");
+      body = monthNav + '<div class="plans">' + (cards || '<p class="empty">Nenhum cliente.</p>') + "</div>";
+    } else if (mode === "calendario") {
+      const posts = visPosts();
       const [y, mo] = m.split("-").map(Number);
       const first = new Date(y, mo - 1, 1);
       const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
@@ -713,22 +749,38 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
         if (i >= 35 && d.getMonth() !== mo - 1) break;
         const evs = posts.filter((p) => p.date === ds).sort((a, b) => (a.time || "") < (b.time || "") ? -1 : 1);
         cells += '<div class="day' + (d.getMonth() !== mo - 1 ? " out" : "") + (ds === t ? " today" : "") + '"><div class="dn"><b>' + d.getDate() + '</b><button type="button" class="add" data-newdate="' + ds + '" aria-label="Novo conteúdo em ' + dShort(ds) + '">+</button></div>' +
-          evs.map((p) => '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="et">' + esc(p.title) + '</span><span class="es">' + esc(p.format || "") + " · " + esc(STN[p.status] || "") + "</span></button>").join("") + "</div>";
+          evs.map((p) => '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="et">' + (p.time ? esc(p.time) + " · " : "") + esc(p.title) + '</span><span class="es">' + esc(p.format || "") + " · " + esc(STN[stOf(p)] || "") + "</span></button>").join("") + "</div>";
       }
-      body = '<div class="toolbar"><button type="button" class="btn" data-cal="-1" aria-label="Mês anterior">←</button><h2 style="text-transform:capitalize">' + esc(monthLabel(m)) + '</h2><button type="button" class="btn" data-cal="1" aria-label="Próximo mês">→</button></div><div class="cal-wrap"><div class="cal">' + cells + "</div></div>";
-    }
-    return '<div class="head"><div><div class="crumb">Conteúdo / ' + (S.mode === "quadro" ? "Produção" : "Calendário") + '</div><h1>Calendário de <em>conteúdo</em></h1></div>' +
-      '<div class="toolbar">' + (S.filter !== "all" && client(S.filter) ? (client(S.filter).drive ? '<a class="btn" href="' + esc(client(S.filter).drive) + '" target="_blank" rel="noopener">Abrir Drive de ' + esc(client(S.filter).name) + "</a>" : '<button type="button" class="btn" data-client="' + S.filter + '">Adicionar pasta do Drive</button>') : "") + '<div class="seg"><button type="button" data-mode="quadro" aria-pressed="' + (S.mode === "quadro") + '">Quadro</button><button type="button" data-mode="calendario" aria-pressed="' + (S.mode === "calendario") + '">Calendário</button></div><button type="button" class="btn primary" data-new="post">Novo conteúdo</button></div></div>' +
-      filterBar() + body +
-      '<p class="note">Aqui fica só o planejamento de conteúdo de cada cliente. Pedidos avulsos (artes extras, informativos, impressos, campanhas, eventos) vão em <button type="button" class="btn ghost" data-go="demandas">Demandas</button>' + (S.mode === "quadro" ? " Arraste o cartão para mudar de etapa." : "") + "</p>";
+      body = monthNav + '<div class="cal-wrap"><div class="cal">' + cells + "</div></div>";
+    } else body = vIdeias();
+    const tabs = [["planos", "Planejamentos"], ["calendario", "Calendário"], ["ideias", "Ideias extras"]];
+    return '<div class="head"><div><div class="crumb">Conteúdo / ' + tabs.find((x) => x[0] === mode)[1] + '</div><h1>Calendário de <em>conteúdo</em></h1><p class="lede">Um planejamento por cliente e por mês. Abra o planejamento para ver e mover os posts.</p></div>' +
+      '<div class="toolbar">' + (S.filter !== "all" && client(S.filter) ? (client(S.filter).drive ? '<a class="btn" href="' + esc(client(S.filter).drive) + '" target="_blank" rel="noopener">Abrir Drive de ' + esc(client(S.filter).name) + "</a>" : '<button type="button" class="btn" data-client="' + S.filter + '">Adicionar pasta do Drive</button>') : "") +
+      '<div class="seg">' + tabs.map(([k, l]) => '<button type="button" data-mode="' + k + '" aria-pressed="' + (mode === k) + '">' + l + "</button>").join("") + '</div><button type="button" class="btn primary" data-new="post">Novo conteúdo</button></div></div>' +
+      filterBar() + body;
+  }
+
+  // Ideias extras: rascunhos, ganchos e referências que ainda não viraram post
+  const IDEA_KIND = ["Ideia", "Gancho", "Referência", "Tendência"];
+  function vIdeias() {
+    const list = S.ideias.filter((i) => S.filter === "all" || i.clientId === S.filter).sort((a, b) => (b.created || "") > (a.created || "") ? 1 : -1);
+    const groups = new Map();
+    for (const i of list) { const k = i.clientId || ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); }
+    const form = '<form class="quick" id="idea-form"><select id="idea-client" aria-label="Cliente"><option value="">Geral / Nexo</option>' + S.clients.map((c) => '<option value="' + c.id + '"' + (S.filter === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>").join("") + '</select>' +
+      '<select id="idea-kind" aria-label="Tipo">' + IDEA_KIND.map((k) => "<option>" + k + "</option>").join("") + '</select><input type="text" id="idea-text" placeholder="Escreva a ideia, o gancho ou a referência…" autocomplete="off" aria-label="Ideia"><input type="text" id="idea-link" placeholder="Link (opcional)" aria-label="Link" style="flex:0 1 200px"><button type="submit" class="btn primary">Guardar</button></form>';
+    return form + (list.length ? [...groups].map(([cid, items]) => '<section class="panel" style="--c:' + esc(cid ? ccolor(cid) : "var(--accent)") + '"><div class="ph"><h2><span class="dot" style="display:inline-block;margin-right:8px"></span>' + esc(cid ? cname(cid) : "Geral / Nexo") + '</h2><span class="k">' + items.length + '</span></div><ul class="list">' +
+      items.map((i) => '<li class="task"><span class="pill">' + esc(i.kind || "Ideia") + '</span><div><div class="tt" style="font-weight:600">' + esc(i.text) + '</div><div class="tm">' + (i.link ? '<a href="' + esc(i.link) + '" target="_blank" rel="noopener">abrir link</a>' : "") + "<span>" + esc(i.by || "") + (i.created ? " · " + dShort(i.created.slice(0, 10)) : "") + "</span></div></div>" +
+        '<div class="ta"><button type="button" data-ideapost="' + i.id + '">Virar post</button><button type="button" data-ideadel="' + i.id + '"' + (S.rmPending === "idea:" + i.id ? ' class="sure"' : "") + ' aria-label="Apagar">' + (S.rmPending === "idea:" + i.id ? "Apagar?" : "×") + "</button></div></li>").join("") + "</ul></section>").join("")
+      : '<p class="empty">Nenhuma ideia guardada. Escreva acima sempre que surgir uma ideia, um gancho ou uma referência.</p>');
   }
 
   function vAprovacao() {
-    const items = visPosts().filter((p) => p.status === "aprovacao").sort(byDate);
-    return '<div class="head"><div><div class="crumb">Conteúdo / Aprovação</div><h1>Aprovação do <em>cliente</em></h1><p class="lede">O que está com o cliente agora. Quando ele aprovar, abra o conteúdo e mude a etapa para Aprovado, com o retorno dele.</p></div></div>' +
+    const plans = plansList((p) => p.status === "aprovacao" && (S.filter === "all" || p.clientId === S.filter));
+    const dems = S.demandas.filter((d) => d.status === "aprovacao" && (S.filter === "all" || d.clientId === S.filter));
+    return '<div class="head"><div><div class="crumb">Conteúdo / Aprovação</div><h1>Aprovação do <em>cliente</em></h1><p class="lede">O que está com o cliente agora, agrupado por planejamento. Abra, mande o PDF para o cliente e marque Aprovado quando ele responder.</p></div></div>' +
       filterBar() +
-      '<section class="panel"><ul class="list">' + (items.length ? items.map(postRow).join("") : '<li class="empty">Nada esperando aprovação.</li>') + "</ul></section>" +
-      '<p class="note">A aprovação do cliente acontece fora da central (PDF ou prévia do Canva). Quando ele aprovar, mude a etapa para Aprovado e registre o retorno.</p>';
+      '<div class="ph"><h2>Planejamentos com posts em aprovação</h2><span class="k">' + plans.length + "</span></div>" + (plans.length ? '<div class="plans">' + plans.map((pl) => planCard(pl, null, pl.posts.length + " aguardando o cliente")).join("") + "</div>" : '<p class="empty">Nenhum post esperando aprovação.</p>') +
+      '<div class="ph"><h2>Demandas com o cliente</h2><span class="k">' + dems.length + '</span></div><section class="panel"><ul class="list">' + (dems.length ? dems.map(demListRow).join("") : '<li class="empty">Nenhuma demanda com o cliente.</li>') + "</ul></section>";
   }
 
   const num = (v) => v == null || v === "" ? "—" : (typeof v === "number" ? v.toLocaleString("pt-BR") : esc(v));
@@ -745,49 +797,280 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     return '<label class="btn ghost" for="up-' + field + '">' + (S.uploading ? "Enviando…" : label) + '<input type="file" id="up-' + field + '" data-upload="' + field + '" accept="image/*,.pdf,.svg" multiple></label>';
   }
 
+  // ---------- execução: planejamentos, quadro unificado, vídeos ----------
+  // Posts do calendário e demandas avulsas viram cartões numa mesma escala de 4 colunas
+  const EXEC_COLS = [["afazer", "A fazer"], ["fazendo", "Em produção"], ["aprovacao", "Com o cliente"], ["feito", "Feito"]];
+  const postCol = (p) => ({ pauta: "afazer", texto: "afazer", producao: "fazendo", aprovacao: "aprovacao" }[p.status || "pauta"] || "feito");
+  const COL_TO_POST = { afazer: "texto", fazendo: "producao", aprovacao: "aprovacao", feito: "aprovado" };
+  const postDone = (p) => ["aprovado", "agendado", "publicado", "trafego"].includes(p.status);
+
+  // Planejamento = todos os posts de um cliente num mês; não é guardado, é montado a partir do calendário
+  function plansList(filterFn) {
+    const map = new Map();
+    for (const p of S.posts) {
+      if (!p.date || !p.clientId || (filterFn && !filterFn(p))) continue;
+      const k = p.clientId + "|" + monthOf(p.date);
+      if (!map.has(k)) map.set(k, { cid: p.clientId, m: monthOf(p.date), posts: [] });
+      map.get(k).posts.push(p);
+    }
+    return [...map.values()].sort((a, b) => a.m < b.m ? -1 : a.m > b.m ? 1 : cname(a.cid) < cname(b.cid) ? -1 : 1);
+  }
+  const activePlans = (filterFn) => plansList(filterFn).filter((pl) => pl.m >= thisMonth() || pl.posts.some((p) => !postDone(p)));
+  function planCard(pl, who, extra) {
+    const all = S.posts.filter((p) => p.clientId === pl.cid && monthOf(p.date) === pl.m);
+    const done = all.filter(postDone).length, tot = all.length;
+    const late = all.filter((p) => p.date < today() && !postDone(p)).length, appr = all.filter((p) => p.status === "aprovacao").length;
+    return '<button type="button" class="card" data-plan="' + pl.cid + "|" + pl.m + '" style="--c:' + esc(ccolor(pl.cid)) + '"><span class="cl"><span class="dot"></span>' + esc(cname(pl.cid)) + '</span><span class="ct">Planejamento de ' + esc(monthLabel(pl.m)) + "</span>" +
+      '<div class="prog" style="--p:' + pct(done, tot) + '%"><i></i></div><span class="cm">' + done + " de " + tot + " posts prontos" + (who ? " · " + pl.posts.length + " em aberto com " + esc(who) : "") + (extra ? " · " + esc(extra) : "") + "</span>" +
+      ((late || appr) ? '<span class="cm">' + (late ? '<span class="pill bad">' + late + " com data vencida</span>" : "") + (appr ? '<span class="pill acc">' + appr + " com o cliente</span>" : "") + "</span>" : "") + "</button>";
+  }
+
+  function execCard(it) {
+    if (it.t === "post") {
+      const p = it.o;
+      return '<button type="button" class="card" draggable="true" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="cl"><span class="dot"></span>' + esc(cname(p.clientId)) + " · planejamento</span>" +
+        '<span class="ct">' + esc(p.title) + '</span><span class="cm"><span class="pill">' + esc(p.format || "Post") + "</span>" + (p.date ? "<span>" + dShort(p.date) + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (p.link ? '<span class="pill ok">no Drive</span>' : "") + "</span></button>";
+    }
+    const d = it.o;
+    return '<button type="button" class="card" draggable="true" data-dem="' + d.id + '" style="--c:' + esc(d.clientId ? ccolor(d.clientId) : "var(--muted)") + '"><span class="cl"><span class="dot"></span>' + esc(d.clientId ? cname(d.clientId) : "Interno") + " · demanda</span>" +
+      '<span class="ct">' + esc(d.title) + '</span><span class="cm"><span class="pill">' + esc(d.kind || "Outro") + "</span>" + (d.status !== "feito" ? dueChip(d.due) : "") + (d.assignee ? "<span>· " + esc(d.assignee) + "</span>" : "") + (d.link ? '<span class="pill ok">no Drive</span>' : "") + "</span></button>";
+  }
+  function execBoard(posts, dems) {
+    const m = thisMonth();
+    const items = posts.map((p) => ({ t: "post", o: p, col: postCol(p), date: p.date })).concat(dems.map((d) => ({ t: "dem", o: d, col: d.status || "afazer", date: d.due })))
+      .filter((it) => it.col !== "feito" || (it.t === "post" ? monthOf(it.o.date) >= addMonth(m, -1) : monthOf(it.o.doneAt) === m));
+    return '<div class="kanban-wrap"><div class="kanban">' + EXEC_COLS.map(([k, l]) => {
+      const col = items.filter((it) => it.col === k).sort((a, b) => byDate({ date: a.date }, { date: b.date }));
+      return '<section class="col" data-xcol="' + k + '"><div class="ch"><span>' + esc(l) + '</span><span class="pill">' + col.length + "</span></div>" + (col.length ? col.map(execCard).join("") : '<p class="empty">—</p>') + "</section>";
+    }).join("") + "</div></div>";
+  }
+
+  function calendarGrid(m, events) {
+    const [y, mo] = m.split("-").map(Number);
+    const first = new Date(y, mo - 1, 1); const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+    const t = today();
+    let cells = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"].map((d) => '<div class="dh">' + d + "</div>").join("");
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i); const ds = iso(d);
+      if (i >= 35 && d.getMonth() !== mo - 1) break;
+      cells += '<div class="day' + (d.getMonth() !== mo - 1 ? " out" : "") + (ds === t ? " today" : "") + '"><div class="dn"><b>' + d.getDate() + "</b></div>" + events.filter((e) => e.date === ds).map((e) => e.html).join("") + "</div>";
+    }
+    return '<div class="cal-wrap"><div class="cal">' + cells + "</div></div>";
+  }
+
   function vPainel() {
     const cid = S.pc && client(S.pc) ? S.pc : (S.filter !== "all" ? S.filter : (S.clients[0] || {}).id);
     if (!cid) return '<h1>Painel por cliente</h1><p class="empty">Cadastre um cliente primeiro.</p>';
     const c = client(cid), b = S.brand[cid] || {}, m = S.metrics[cid];
+    const tab = S.pcTab || "andamento";
     const chips = '<div class="toolbar">' + S.clients.map((x) => '<button type="button" class="chip" data-pc="' + x.id + '" aria-pressed="' + (x.id === cid) + '" style="--c:' + esc(x.color) + '"><span class="dot"></span>' + esc(x.name) + "</button>").join("") + "</div>";
-    let met;
-    if (m) {
-      const k = (label, val, delta) => '<div class="kpi"><div class="k">' + label + '</div><div class="n">' + val + "</div>" + (delta != null && delta !== "" ? '<div class="d ' + (Number(delta) >= 0 ? "up" : "down") + '">' + (Number(delta) >= 0 ? "+" : "") + num(delta) + " no período</div>" : "") + "</div>";
-      met = '<div class="kpis">' + k("Seguidores", num(m.followers), m.followersDelta) + k("Alcance", num(m.reach)) + k("Visualizações", num(m.views)) + k("Interações", num(m.interactions)) + k("Engajamento", m.engagementRate != null ? esc(m.engagementRate) + "%" : "—") + k("Visitas ao perfil", num(m.profileVisits)) + "</div>" +
-        (m.byFormat && m.byFormat.length ? '<div class="table-wrap"><table><thead><tr><th>Formato</th><th class="num">Posts</th><th class="num">Alcance médio</th><th class="num">Interações médias</th></tr></thead><tbody>' + m.byFormat.map((f) => "<tr><td>" + esc(f.format) + '</td><td class="num">' + num(f.posts) + '</td><td class="num">' + num(f.avgReach) + '</td><td class="num">' + num(f.avgInteractions) + "</td></tr>").join("") + "</tbody></table></div>" : "") +
-        (m.top && m.top.length ? '<div class="k">Melhores posts do período</div><ul class="list">' + m.top.map((p) => '<li class="row"><span class="pill">' + esc(p.format || "") + '</span><span class="t">' + esc(p.title || "") + '<div class="s">' + (p.date ? dShort(p.date) + " · " : "") + "alcance " + num(p.reach) + " · " + num(p.interactions) + " interações</div></span>" + (p.link ? '<a class="btn ghost" href="' + esc(p.link) + '" target="_blank" rel="noopener">Ver</a>' : "<span></span>") + "</li>").join("") + "</ul>" : "") +
-        (m.insight ? '<p class="note">' + esc(m.insight) + "</p>" : "") +
-        '<div class="muted" style="font-size:12px">' + esc(m.period || "") + (m.updatedAt ? " · atualizado em " + new Date(m.updatedAt).toLocaleDateString("pt-BR") : "") + " · fonte: Instagram via Supermetrics</div>";
-    } else {
-      met = '<p class="empty">Ainda sem métricas deste perfil. Peça ao Claude o arquivo de métricas da ' + esc(c.name) + ' e importe pelo botão Importar arquivo, na barra lateral.</p>';
-    }
-    const colors = (b.colors || "").split(/[\s,;]+/).filter((x) => /^#?[0-9a-f]{3,8}$/i.test(x)).map((x) => x[0] === "#" ? x : "#" + x);
-    const links = (b.links || "").split("\n").map((l) => l.trim()).filter(Boolean);
+    const tabs = '<div class="seg" role="tablist">' + [["andamento", "Andamento"], ["calendario", "Calendário"], ["metricas", "Métricas"], ["guia", "Guia da marca"]].map(([k, l]) => '<button type="button" data-pctab="' + k + '" aria-pressed="' + (tab === k) + '">' + l + "</button>").join("") + "</div>";
     const sec = (title, body, cls) => '<section class="panel ' + (cls || "c6") + '"><div class="ph"><h2>' + title + "</h2></div>" + body + "</section>";
     const txt = (v, empty) => v ? '<div class="prose">' + esc(v) + "</div>" : '<p class="empty">' + empty + "</p>";
-    const month = S.posts.filter((p) => p.clientId === cid && monthOf(p.date) === thisMonth()).sort(byDate);
-    const nextM = S.posts.filter((p) => p.clientId === cid && monthOf(p.date) === addMonth(thisMonth(), 1)).sort(byDate);
+    const cPosts = S.posts.filter((p) => p.clientId === cid);
+    const cDems = S.demandas.filter((d) => d.clientId === cid);
+    let body = "";
+    if (tab === "andamento") {
+      const r = clientProgress(cid), tot = r.todo + r.doing + r.done;
+      const plans = activePlans((p) => p.clientId === cid);
+      const openD = cDems.filter((d) => d.status !== "feito");
+      const doneD = cDems.filter((d) => d.status === "feito" && monthOf(d.doneAt) === thisMonth()).length;
+      body = '<div class="grid"><section class="panel c5"><div class="ph"><h2>Progresso de ' + esc(MES[new Date().getMonth()]) + '</h2><div class="legend"><span><i style="background:var(--s-done)"></i>Feito</span><span><i style="background:var(--s-doing)"></i>Andamento</span><span><i style="background:var(--s-todo)"></i>A fazer</span></div></div>' +
+        '<div class="donut" style="background:transparent;padding:0">' + donutSvg(r, c.name) + '<dl><dt>Pedido no mês</dt><dd>' + tot + "</dd><dt>Feito</dt><dd>" + r.done + "</dd><dt>Em andamento</dt><dd>" + r.doing + "</dd><dt>A fazer</dt><dd>" + r.todo + "</dd></dl></div></section>" +
+        '<section class="panel c7"><div class="ph"><h2>Planejamentos</h2><button type="button" class="btn ghost" data-newpost="' + cid + '">Novo post</button></div>' +
+        (plans.length ? '<div style="display:grid;gap:8px">' + plans.map((pl) => planCard(pl)).join("") + "</div>" : '<p class="empty">Nenhum planejamento ativo.</p>') +
+        '<div class="ph"><h2>Demandas avulsas</h2><button type="button" class="btn ghost" data-newdemc="' + cid + '">Nova demanda</button></div><div class="muted" style="font-size:13px">' + openD.length + " em aberto · " + doneD + " concluídas no mês</div></section></div>" +
+        '<div class="ph"><h2>O que está em execução</h2><span class="k">posts do planejamento e demandas · arraste para mudar</span></div>' + execBoard(cPosts, cDems);
+    } else if (tab === "calendario") {
+      const mm = S.pcMonth || thisMonth();
+      const ev = cPosts.filter((p) => p.date).map((p) => ({ date: p.date, html: '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(cid)) + '"><span class="et">' + esc(p.title) + '</span><span class="es">' + esc(p.format || "") + " · " + esc(STN[p.status] || "") + "</span></button>" }))
+        .concat(cDems.filter((d) => d.due).map((d) => ({ date: d.due, html: '<button type="button" class="ev" data-dem="' + d.id + '" style="--c:var(--warn)"><span class="et">' + esc(d.title) + '</span><span class="es">demanda · ' + esc(demStName(d.status)).toLowerCase() + "</span></button>" })));
+      body = '<div class="toolbar"><button type="button" class="btn" data-pcm="-1" aria-label="Mês anterior">←</button><h2>' + esc(capLabel(mm)) + '</h2><button type="button" class="btn" data-pcm="1" aria-label="Próximo mês">→</button><span class="sp"></span><div class="legend"><span><i style="background:' + esc(ccolor(cid)) + '"></i>Post do planejamento</span><span><i style="background:var(--warn)"></i>Prazo de demanda</span></div></div>' + calendarGrid(mm, ev);
+    } else if (tab === "metricas") {
+      let met;
+      if (m) {
+        const k = (label, val, delta) => '<div class="kpi"><div class="k">' + label + '</div><div class="n">' + val + "</div>" + (delta != null && delta !== "" ? '<div class="d ' + (Number(delta) >= 0 ? "up" : "down") + '">' + (Number(delta) >= 0 ? "+" : "") + num(delta) + " no período</div>" : "") + "</div>";
+        met = '<div class="kpis">' + k("Seguidores", num(m.followers), m.followersDelta) + k("Alcance", num(m.reach)) + k("Visualizações", num(m.views)) + k("Interações", num(m.interactions)) + k("Engajamento", m.engagementRate != null ? esc(m.engagementRate) + "%" : "—") + k("Visitas ao perfil", num(m.profileVisits)) + "</div>" +
+          (m.byFormat && m.byFormat.length ? '<div class="table-wrap"><table><thead><tr><th>Formato</th><th class="num">Posts</th><th class="num">Alcance médio</th><th class="num">Interações médias</th></tr></thead><tbody>' + m.byFormat.map((f) => "<tr><td>" + esc(f.format) + '</td><td class="num">' + num(f.posts) + '</td><td class="num">' + num(f.avgReach) + '</td><td class="num">' + num(f.avgInteractions) + "</td></tr>").join("") + "</tbody></table></div>" : "") +
+          (m.top && m.top.length ? '<div class="k">Melhores posts do período</div><ul class="list">' + m.top.map((p) => '<li class="row"><span class="pill">' + esc(p.format || "") + '</span><span class="t">' + esc(p.title || "") + '<div class="s">' + (p.date ? dShort(p.date) + " · " : "") + "alcance " + num(p.reach) + " · " + num(p.interactions) + " interações</div></span>" + (p.link ? '<a class="btn ghost" href="' + esc(p.link) + '" target="_blank" rel="noopener">Ver</a>' : "<span></span>") + "</li>").join("") + "</ul>" : "") +
+          (m.insight ? '<p class="note">' + esc(m.insight) + "</p>" : "") +
+          '<div class="muted" style="font-size:12px">' + esc(m.period || "") + (m.updatedAt ? " · atualizado em " + new Date(m.updatedAt).toLocaleDateString("pt-BR") : "") + " · fonte: Instagram via Supermetrics</div>";
+      } else met = '<p class="empty">Ainda sem métricas deste perfil. Peça ao Claude o arquivo de métricas da ' + esc(c.name) + " e importe pelo botão Importar arquivo, na barra lateral.</p>";
+      body = '<div class="grid">' + sec("Métricas do Instagram", met, "c12") + "</div>";
+    } else {
+      const colors = (b.colors || "").split(/[\s,;]+/).filter((x) => /^#?[0-9a-f]{3,8}$/i.test(x)).map((x) => x[0] === "#" ? x : "#" + x);
+      const links = (b.links || "").split("\n").map((l) => l.trim()).filter(Boolean);
+      body = '<div class="grid">' +
+        sec("Linha editorial", txt(b.editorial, "Ainda não definida. Clique em Editar guia.") + (b.pillars ? '<div class="k">Pilares</div><div class="prose">' + esc(b.pillars) + "</div>" : ""), "c7") +
+        sec("Tom e público", (b.tone ? '<div><div class="k">Tom de voz</div><div class="prose">' + esc(b.tone) + "</div></div>" : "") + (b.audience ? '<div><div class="k">Público</div><div class="prose">' + esc(b.audience) + "</div></div>" : "") + (c.rhythm ? '<div><div class="k">Ritmo</div><div class="prose">' + esc(c.rhythm) + "</div></div>" : "") + (!b.tone && !b.audience && !c.rhythm ? '<p class="empty">Sem tom de voz e público definidos.</p>' : ""), "c5") +
+        '<section class="panel c12"><div class="ph"><h2>Identidade visual</h2>' + uploadBtn("logos", "Enviar logo") + "</div>" +
+          '<div class="grid"><div class="c6" style="display:grid;gap:8px;align-content:start"><div class="k">Cores</div>' + (colors.length ? '<div class="swatches">' + colors.map((h) => '<button type="button" class="sw" data-copy="' + esc(h) + '" style="--c:' + esc(h) + '" title="Copiar código"><i></i>' + esc(h.toUpperCase()) + "</button>").join("") + "</div>" : '<p class="empty">Sem cores cadastradas.</p>') +
+          '<div class="k">Fontes</div>' + txt(b.fonts, "Sem fontes cadastradas.") + "</div>" +
+          '<div class="c6" style="display:grid;gap:8px;align-content:start"><div class="k">Logos</div>' + ((b.logos || []).length ? fileGrid(cid, "logos", b.logos) : '<p class="empty">Nenhuma logo enviada. Guarde as logos na pasta do Drive do cliente.</p>') + "</div></div></section>" +
+        sec("Links de referência", links.length ? '<ul class="list links">' + links.map((l) => { const mm = l.match(/(https?:\/\/\S+)\s*[—–-]?\s*(.*)/); return '<li class="row" style="grid-template-columns:1fr">' + (mm ? '<span><a href="' + esc(mm[1]) + '" target="_blank" rel="noopener">' + esc(mm[1]) + "</a>" + (mm[2] ? '<div class="s">' + esc(mm[2]) + "</div>" : "") + "</span>" : "<span>" + esc(l) + "</span>") + "</li>"; }).join("") + "</ul>" : '<p class="empty">Nenhum link ainda.</p>', "c6") +
+        sec("Fazer e evitar", (b.dos ? '<div><div class="k">Fazer</div><div class="prose">' + esc(b.dos) + "</div></div>" : "") + (b.donts ? '<div><div class="k">Evitar</div><div class="prose">' + esc(b.donts) + "</div></div>" : "") + (!b.dos && !b.donts ? '<p class="empty">Nada registrado.</p>' : ""), "c6") +
+        "</div>";
+    }
     return '<div class="head"><div><div class="crumb">Conteúdo / Painel por cliente</div><h1>' + esc(c.name) + '</h1><p class="lede">' + esc(c.niche || "") + (c.rhythm ? " · " + esc(c.rhythm) : "") + "</p></div>" +
       '<div class="toolbar">' + (c.drive ? '<a class="btn" href="' + esc(c.drive) + '" target="_blank" rel="noopener">Abrir Drive do cliente</a>' : '<button type="button" class="btn" data-client="' + cid + '">Adicionar pasta do Drive</button>') +
       (c.drive2 ? '<a class="btn" href="' + esc(c.drive2) + '" target="_blank" rel="noopener">Drive ' + esc(c.drive2Label || "2") + "</a>" : "") +
-      '<button type="button" class="btn primary" data-editbrand="' + cid + '">Editar guia</button></div></div>' + chips +
-      (c.drive ? "" : '<p class="note">Cadastre a pasta do Drive deste cliente para a equipe salvar lá cada demanda finalizada.</p>') +
-      '<div class="grid">' +
-      sec("Métricas do Instagram", met, "c12") +
-      sec("Linha editorial", txt(b.editorial, "Ainda não definida. Clique em Editar guia.") + (b.pillars ? '<div class="k">Pilares</div><div class="prose">' + esc(b.pillars) + "</div>" : ""), "c7") +
-      sec("Tom e público", (b.tone ? '<div><div class="k">Tom de voz</div><div class="prose">' + esc(b.tone) + "</div></div>" : "") + (b.audience ? '<div><div class="k">Público</div><div class="prose">' + esc(b.audience) + "</div></div>" : "") + (c.rhythm ? '<div><div class="k">Ritmo</div><div class="prose">' + esc(c.rhythm) + "</div></div>" : "") + (!b.tone && !b.audience && !c.rhythm ? '<p class="empty">Sem tom de voz e público definidos.</p>' : ""), "c5") +
-      '<section class="panel c12"><div class="ph"><h2>Identidade visual</h2>' + uploadBtn("logos", "Enviar logo") + "</div>" +
-        '<div class="grid"><div class="c6" style="display:grid;gap:8px;align-content:start"><div class="k">Cores</div>' + (colors.length ? '<div class="swatches">' + colors.map((h) => '<button type="button" class="sw" data-copy="' + esc(h) + '" style="--c:' + esc(h) + '" title="Copiar código"><i></i>' + esc(h.toUpperCase()) + "</button>").join("") + "</div>" : '<p class="empty">Sem cores cadastradas.</p>') +
-        '<div class="k">Fontes</div>' + txt(b.fonts, "Sem fontes cadastradas.") + "</div>" +
-        '<div class="c6" style="display:grid;gap:8px;align-content:start"><div class="k">Logos</div>' + ((b.logos || []).length ? fileGrid(cid, "logos", b.logos) : '<p class="empty">Nenhuma logo enviada.</p>') + "</div></div></section>" +
-      '<section class="panel c12"><div class="ph"><h2>Referências visuais</h2>' + uploadBtn("moodboard", "Enviar referências") + "</div>" + ((b.moodboard || []).length ? fileGrid(cid, "moodboard", b.moodboard) : '<p class="empty">Suba prints de posts, carrosséis e feeds que servem de referência para este cliente.</p>') + "</section>" +
-      sec("Links de referência", links.length ? '<ul class="list links">' + links.map((l) => { const mm = l.match(/(https?:\/\/\S+)\s*[—–-]?\s*(.*)/); return '<li class="row" style="grid-template-columns:1fr">' + (mm ? '<span><a href="' + esc(mm[1]) + '" target="_blank" rel="noopener">' + esc(mm[1]) + "</a>" + (mm[2] ? '<div class="s">' + esc(mm[2]) + "</div>" : "") + "</span>" : "<span>" + esc(l) + "</span>") + "</li>"; }).join("") + "</ul>" : '<p class="empty">Nenhum link ainda.</p>', "c6") +
-      sec("Fazer e evitar", (b.dos ? '<div><div class="k">Fazer</div><div class="prose">' + esc(b.dos) + "</div></div>" : "") + (b.donts ? '<div><div class="k">Evitar</div><div class="prose">' + esc(b.donts) + "</div></div>" : "") + (!b.dos && !b.donts ? '<p class="empty">Nada registrado.</p>' : ""), "c6") +
-      sec("Conteúdos de " + esc(MES[new Date().getMonth()]), '<ul class="list">' + (month.length ? month.map(postRow).join("") : '<li class="empty">Nenhum conteúdo neste mês.</li>') + "</ul>", "c6") +
-      sec("Conteúdos de " + esc(MES[(new Date().getMonth() + 1) % 12]), '<ul class="list">' + (nextM.length ? nextM.map(postRow).join("") : '<li class="empty">Nenhum conteúdo planejado ainda.</li>') + "</ul>", "c6") +
-      (() => { const ds = S.demandas.filter((x) => x.clientId === cid && x.status !== "feito").sort((a, b) => byDate({ date: a.due }, { date: b.due }));
-        return '<section class="panel c12"><div class="ph"><h2>Demandas em aberto</h2><button type="button" class="btn ghost" data-newdemc="' + cid + '">Nova demanda</button></div><ul class="list">' + (ds.length ? ds.map(demListRow).join("") : '<li class="empty">Nenhuma demanda avulsa em aberto.</li>') + "</ul></section>"; })() +
-      "</div>";
+      (tab === "guia" ? '<button type="button" class="btn primary" data-editbrand="' + cid + '">Editar guia</button>' : '<button type="button" class="btn primary" data-newdemc="' + cid + '">Nova demanda</button>') + "</div></div>" + chips + tabs + body;
+  }
+
+  // Página de um planejamento: posts como tarefas (lista ou quadro), mudança em lote, PDF e envio para a produção
+  function vPlano() {
+    const [cid, m] = (S.plan || "").split("|");
+    const posts = S.posts.filter((p) => p.clientId === cid && monthOf(p.date) === m).sort((a, b) => byDate(a, b) || ((a.time || "") < (b.time || "") ? -1 : 1));
+    if (!cid || !client(cid)) return '<h1>Planejamento</h1><p class="empty">Planejamento não encontrado.</p>';
+    const c = client(cid), done = posts.filter(postDone).length;
+    const sel = S.psel || new Set();
+    const allSel = posts.length && posts.every((p) => sel.has(p.id));
+    const mode = S.planMode === "quadro" ? "quadro" : "lista";
+    const toSend = posts.filter((p) => ["pauta", "texto"].includes(stOf(p)) && !isVideoPost(p)).length;
+    let body;
+    if (mode === "quadro") {
+      body = '<div class="kanban-wrap"><div class="kanban">' + ST.map(([k, l]) => {
+        const items = posts.filter((p) => stOf(p) === k);
+        return '<section class="col" data-col="' + k + '"><div class="ch"><span>' + esc(l) + '</span><span class="pill">' + items.length + "</span></div>" +
+          items.map((p) => '<button type="button" class="card" draggable="true" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="ct">' + esc(p.title) + '</span><span class="cm"><span class="pill">' + esc(p.format || "") + "</span>" + (p.date ? "<span>" + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (p.link ? '<span class="pill ok">no Drive</span>' : "") + "</span></button>").join("") + "</section>";
+      }).join("") + "</div></div>";
+    } else {
+      body = '<section class="panel"><div class="toolbar"><label style="display:inline-flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" data-pselall="1"' + (allSel ? " checked" : "") + '> Selecionar todos</label><span class="sp"></span>' +
+        '<span class="muted">' + sel.size + " selecionado" + (sel.size === 1 ? "" : "s") + '</span><select id="bulk-st" aria-label="Nova etapa" class="prio">' + ST.map(([k, l]) => '<option value="' + k + '">' + esc(l) + "</option>").join("") + '</select><button type="button" class="btn primary" data-bulk="1"' + (sel.size ? "" : " disabled") + ">Mover selecionados</button></div>" +
+        '<ul class="list">' + (posts.length ? posts.map((p) => '<li class="task' + (postDone(p) ? " done" : "") + '"><input type="checkbox" data-psel="' + p.id + '"' + (sel.has(p.id) ? " checked" : "") + ' aria-label="Selecionar ' + esc(p.title) + '">' +
+          '<div><button type="button" class="tt" data-post="' + p.id + '" style="border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;font-weight:inherit;cursor:pointer">' + esc(p.title) + '</button><div class="tm"><span class="pill">' + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + '</span><span class="pill">' + esc(p.format || "Post") + "</span>" + (p.owner ? "<span>" + esc(p.owner) + "</span>" : "") + (p.caption ? '<span class="pill ok">legenda</span>' : '<span class="pill warn">sem legenda</span>') + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener" class="pill ok" style="text-decoration:none">arquivo no Drive</a>' : "") + "</div></div>" +
+          '<div class="ta"><select data-pst="' + p.id + '" aria-label="Etapa de ' + esc(p.title) + '">' + ST.map(([k, l]) => '<option value="' + k + '"' + (stOf(p) === k ? " selected" : "") + ">" + esc(l) + "</option>").join("") + "</select></div></li>").join("") : '<li class="empty">Nenhum post neste planejamento. Clique em Adicionar post.</li>') + "</ul></section>";
+    }
+    const sendLabel = S.sendConfirm === S.plan ? "Confirmar: enviar " + toSend + " arte" + (toSend === 1 ? "" : "s") + " ao Vitor" : "Enviar para produção";
+    return '<div class="head"><div><div class="crumb"><button type="button" class="btn ghost" data-go="conteudo">← Planejamentos</button></div><h1>Planejamento <em>' + esc(c.name) + '</em></h1><p class="lede">' + esc(monthLabel(m)) + " · " + done + " de " + posts.length + " posts prontos</p></div>" +
+      '<div class="toolbar">' + (c.drive ? '<a class="btn" href="' + esc(c.drive) + '" target="_blank" rel="noopener">Abrir Drive</a>' : "") + '<button type="button" class="btn" data-pdf="1">Baixar PDF</button><button type="button" class="btn" data-exportplan="1">Exportar para agendar</button>' +
+      '<button type="button" class="btn' + (S.sendConfirm === S.plan ? " primary" : "") + '" data-sendprod="1"' + (toSend ? "" : " disabled") + ">" + esc(sendLabel) + '</button><button type="button" class="btn primary" data-newpostplan="1">Adicionar post</button></div></div>' +
+      '<div class="prog" style="--p:' + pct(done, posts.length) + '%"><i></i></div>' +
+      '<div class="seg"><button type="button" data-planmode="lista" aria-pressed="' + (mode === "lista") + '">Lista</button><button type="button" data-planmode="quadro" aria-pressed="' + (mode === "quadro") + '">Quadro</button></div>' + body +
+      '<p class="note">“Enviar para produção” passa as artes em pauta ou roteiro para Produção com o Vitor e avisa ele. Vídeos vão para a aba Vídeos, em gravação; a Maju é avisada quando o vídeo gravado for para edição. “Baixar PDF” abre a versão para salvar ou enviar ao cliente.</p>';
+  }
+
+  const isVideoPost = (p) => p.format === "Reels" || p.format === "Vídeo";
+
+  async function sendProd() {
+    const [cid, m] = S.plan.split("|");
+    if (S.sendConfirm !== S.plan) { S.sendConfirm = S.plan; render(); setTimeout(() => { if (S.sendConfirm) { S.sendConfirm = null; render(); } }, 5000); return; }
+    S.sendConfirm = null;
+    const posts = S.posts.filter((p) => p.clientId === cid && monthOf(p.date) === m && ["pauta", "texto"].includes(stOf(p)));
+    const arts = posts.filter((p) => !isVideoPost(p)), vids = posts.filter(isVideoPost);
+    try {
+      const b = db.batch();
+      arts.forEach((p) => b.update(db.collection("posts").doc(p.id), { status: "producao", owner: "Vitor" }));
+      vids.forEach((p) => { if (!p.vstage) b.update(db.collection("posts").doc(p.id), { vstage: "gravacao" }); });
+      await b.commit();
+      if (arts.length) notify("Vitor", arts.length + " arte" + (arts.length > 1 ? "s" : "") + " para produzir · " + cname(cid) + " · " + monthLabel(m), "plano:" + S.plan);
+      render();
+    } catch (e) { setErr("Não consegui enviar para a produção. Tente de novo."); }
+  }
+
+  // PDF: monta a versão de impressão e abre a janela de salvar/imprimir do navegador
+  function printPlan() {
+    const [cid, m] = (S.plan || "").split("|"); const c = client(cid); if (!c) return;
+    const posts = S.posts.filter((p) => p.clientId === cid && monthOf(p.date) === m).sort(byDate);
+    const wd = (d) => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(d + "T12:00").getDay()];
+    $("#printarea").innerHTML = '<header class="pr-head"><img src="' + $(".brand img").src + '" alt="nexo"><div><div class="pr-k">Planejamento de conteúdo</div><h1>' + esc(c.name) + "</h1><div class=\"pr-k\">" + esc(capLabel(m)) + " · " + posts.length + " posts</div></div></header>" +
+      posts.map((p, i) => '<article class="pr-post"><div class="pr-meta"><b>' + (i + 1) + ". " + esc(p.title) + "</b><span>" + wd(p.date) + " " + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + " · " + esc(p.format || "") + "</span></div>" +
+        (p.script ? '<div class="pr-f"><div class="pr-k">Roteiro / texto das telas</div><p>' + esc(p.script) + "</p></div>" : "") +
+        (p.caption ? '<div class="pr-f"><div class="pr-k">Legenda</div><p>' + esc(p.caption) + "</p></div>" : "") +
+        (p.refs ? '<div class="pr-f"><div class="pr-k">Referências</div><p>' + esc(p.refs) + "</p></div>" : "") +
+        '<div class="pr-ok">( ) Aprovado &nbsp;&nbsp; ( ) Ajustar: ____________________________________________</div></article>').join("") +
+      '<footer class="pr-foot">Nexo Digital · gerado em ' + new Date().toLocaleDateString("pt-BR") + "</footer>";
+    document.title = "Planejamento " + c.name + " " + m;
+    window.print();
+    setTimeout(() => { document.title = "Nexo Digital Gestão"; }, 1500);
+  }
+
+  // Avisos internos: aparecem para a pessoa quando ela abre a central
+  const myNotifs = () => S.notifs.filter((n) => n.to === S.me).sort((a, b) => (b.created || "") > (a.created || "") ? 1 : -1);
+  function notify(to, text, target) {
+    if (!to || to === S.me) return;
+    save("notifs", uid("n"), { to, text, target: target || "", from: S.me || "", read: false, created: new Date().toISOString() });
+  }
+  function openTarget(target) {
+    const [kind, ...rest] = (target || "").split(":"); const val = rest.join(":");
+    if (kind === "plano") { S.plan = val; S.psel = new Set(); return go("plano"); }
+    if (kind === "demanda") { go("demandas"); const d = S.demandas.find((x) => x.id === val); if (d) editDemanda(d); return; }
+    if (kind) return go(kind);
+  }
+  function vAvisos() {
+    const list = myNotifs();
+    return '<div class="head"><div><div class="crumb">Geral / Avisos</div><h1>Avisos</h1><p class="lede">Demandas que chegaram para você.</p></div>' +
+      (list.some((n) => !n.read) ? '<div class="toolbar"><button type="button" class="btn" data-readall="1">Marcar todos como lidos</button></div>' : "") + "</div>" +
+      '<section class="panel"><ul class="list">' + (list.length ? list.slice(0, 60).map((n) => '<li><button type="button" class="row" data-notif="' + n.id + '" style="grid-template-columns:auto 1fr auto"><span class="pill ' + (n.read ? "" : "acc") + '">' + (n.read ? "lido" : "novo") + '</span><span class="t">' + esc(n.text) + '<div class="s">' + (n.from ? "de " + esc(n.from) + " · " : "") + (n.created ? new Date(n.created).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "") + "</div></span><span class=\"muted\">abrir →</span></button></li>").join("") : '<li class="empty">Nenhum aviso por enquanto.</li>') + "</ul></section>";
+  }
+
+  // Post que vai para a etapa Tráfego vira uma demanda na aba Tráfego pago
+  function ensureTraffic(postId) {
+    const p = S.posts.find((x) => x.id === postId); if (!p) return;
+    if (S.traffic.some((t) => t.fromPost === postId)) return;
+    save("traffic", "tp-" + postId, { clientId: p.clientId, title: "Impulsionar: " + p.title, kind: "Campanha", status: "aberto", fromPost: postId, link: p.link || "", due: p.date || "", updates: "Veio do planejamento de " + monthLabel(monthOf(p.date)), created: new Date().toISOString() });
+  }
+
+  // Olhinho: esconde valores em reais nesta tela (fica salvo neste navegador)
+  const EYE_OPEN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5 19 1 12 1 12a18.8 18.8 0 0 1 5.1-5.9M9.9 4.2A9.6 9.6 0 0 1 12 4c7 0 11 7 11 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
+  const eyeBtn = () => '<button type="button" class="btn ghost eye" data-eye="1" aria-pressed="' + !!S.hideMoney + '" aria-label="' + (S.hideMoney ? "Mostrar valores" : "Ocultar valores") + '" title="' + (S.hideMoney ? "Mostrar valores" : "Ocultar valores") + '">' + (S.hideMoney ? EYE_OFF : EYE_OPEN) + "</button>";
+
+  // Agenda do Google: incorporada pelo próprio Google, aparece para quem está logado na conta dona da agenda
+  function agendaPanel() {
+    const ids = ((S.finclient._agenda || {}).ids || "").split(/[\s,;]+/).filter(Boolean);
+    if (!ids.length) return '<section class="panel c12"><div class="ph"><h2>Sua agenda da semana</h2><button type="button" class="btn" data-agendacfg="1">Conectar minha agenda do Google</button></div><p class="empty">Conecte a sua agenda para ver os compromissos da semana aqui.</p></section>';
+    const src = "https://calendar.google.com/calendar/embed?" + ids.map((id) => "src=" + encodeURIComponent(id)).join("&") + "&ctz=America%2FSao_Paulo&mode=WEEK&wkst=2&hl=pt_BR&showTitle=0&showPrint=0&showCalendars=0&showTz=0";
+    return '<section class="panel c12"><div class="ph"><h2>Sua agenda da semana</h2><button type="button" class="btn ghost" data-agendacfg="1">Trocar agendas</button></div><div class="agenda"><iframe src="' + esc(src) + '" title="Agenda do Google" loading="lazy"></iframe></div></section>';
+  }
+
+  // Vídeos: fluxo próprio da edição, separado das etapas do planejamento
+  const VCOLS = [["gravacao", "Em gravação"], ["edicao", "Pendente de edição · Maju"], ["aprovacao", "Aprovação"], ["alteracao", "Alteração"], ["drive", "No Drive"]];
+  const vstOf = (o, isDem) => o.vstage || (isDem ? (o.status === "feito" ? "drive" : "gravacao") : (postDone(o) ? "drive" : "gravacao"));
+  function videoItems() {
+    const posts = S.posts.filter((p) => isVideoPost(p) && (S.filter === "all" || p.clientId === S.filter)).map((p) => ({ t: "post", o: p, col: vstOf(p, false), date: p.date }));
+    const dems = S.demandas.filter((d) => d.kind === "Vídeo" && (S.filter === "all" || d.clientId === S.filter)).map((d) => ({ t: "dem", o: d, col: vstOf(d, true), date: d.due }));
+    return posts.concat(dems);
+  }
+  // Planilha dos posts aprovados do planejamento aberto, para agendar no Instagram
+  function exportPlan() {
+    const [cid, m] = (S.plan || "").split("|");
+    const posts = S.posts.filter((p) => p.clientId === cid && monthOf(p.date) === m && ["aprovado", "agendado"].includes(p.status)).sort(byDate);
+    if (!posts.length) { setErr("Nenhum post aprovado neste planejamento ainda. Mude a etapa para Aprovado antes de exportar."); return; }
+    const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const rows = [["cliente", "data", "horario", "formato", "titulo", "legenda", "link_da_arte", "etapa"]].concat(posts.map((p) => [cname(cid), p.date, p.time || "", p.format || "", p.title, p.caption || "", p.link || "", STN[p.status] || p.status]));
+    const blob = new Blob(["\ufeff" + rows.map((r) => r.map(q).join(";")).join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "agendar-" + cname(cid).toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + m + ".csv";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function vVideos() {
+    const items = videoItems();
+    const open = items.filter((i) => i.col !== "drive").length;
+    const card = (it) => { const o = it.o; const cidv = o.clientId;
+      return '<button type="button" class="card" draggable="true" ' + (it.t === "post" ? 'data-post="' : 'data-dem="') + o.id + '" style="--c:' + esc(cidv ? ccolor(cidv) : "var(--muted)") + '"><span class="cl"><span class="dot"></span>' + esc(cidv ? cname(cidv) : "Interno") + (it.t === "post" ? " · planejamento" : " · demanda") + '</span><span class="ct">' + esc(o.title) + '</span><span class="cm">' + (it.date ? "<span>" + dShort(it.date) + "</span>" : "") + ((o.owner || o.assignee) ? "<span>· " + esc(o.owner || o.assignee) + "</span>" : "") + "</span>" +
+        (o.link ? '<span class="pill ok">no Drive</span>' : '<span class="pill warn">falta link do Drive</span>') + "</button>"; };
+    return '<div class="head"><div><div class="crumb">Conteúdo / Vídeos</div><h1>Vídeos para <em>edição</em></h1><p class="lede">' + open + " vídeo" + (open === 1 ? "" : "s") + " em andamento. Todo vídeo finalizado vai para a pasta do cliente no Drive, e o link fica no cartão.</p></div>" +
+      '<div class="toolbar"><button type="button" class="btn primary" data-newvideo="1">Novo vídeo</button></div></div>' + filterBar() +
+      '<div class="kanban-wrap"><div class="kanban">' + VCOLS.map(([k, l]) => {
+        let col = items.filter((i) => i.col === k).sort((a, b) => byDate({ date: a.date }, { date: b.date }));
+        if (k === "drive") col = col.slice(-12).reverse();
+        return '<section class="col" data-vcol="' + k + '"><div class="ch"><span>' + esc(l) + '</span><span class="pill">' + col.length + "</span></div>" + (col.length ? col.map(card).join("") : '<p class="empty">—</p>') + "</section>";
+      }).join("") + "</div></div>" +
+      '<p class="note">Arraste o cartão. Ao ir para “Pendente de edição” ou “Alteração”, a Maju recebe um aviso. Em “Aprovação”, você é avisada. Só passa para “No Drive” com o link do vídeo na pasta do cliente.</p>';
+  }
+  async function setVstage(kind, id, vcol) {
+    const isDem = kind === "dem";
+    const o = (isDem ? S.demandas : S.posts).find((x) => x.id === id); if (!o || vstOf(o, isDem) === vcol) return;
+    if (vcol === "drive" && !o.link) { setErr("Cole o link do vídeo na pasta do cliente no Drive para finalizar."); return isDem ? editDemanda(o) : editPost(o); }
+    const data = { vstage: vcol };
+    if (vcol === "drive") { if (isDem) Object.assign(data, { status: "feito", doneAt: new Date().toISOString() }); else if (!postDone(o)) data.status = "aprovado"; }
+    if (isDem && vcol !== "drive" && o.status === "afazer" && vcol !== "gravacao") data.status = "fazendo";
+    await patch(isDem ? "demandas" : "posts", id, data);
+    const where = o.clientId ? " · " + cname(o.clientId) : "";
+    if (vcol === "edicao") notify("Maju", "Vídeo gravado, pronto para editar: " + o.title + where, "videos");
+    if (vcol === "alteracao") notify("Maju", "Alteração pedida no vídeo: " + o.title + where, "videos");
+    if (vcol === "aprovacao") notify("Luiza", "Vídeo para aprovar: " + o.title + where, "videos");
   }
 
   const laneItems = (m, lane) => lane.items.filter((it) => !it[4] || it[4] === m.gravacao);
@@ -848,7 +1131,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       }).join("") + "</div></div>";
     } else if (tab === "rotina") {
       const ops = S.medicos.filter((x) => x.status === "operacao");
-      body = '<div class="toolbar"><button type="button" class="btn" data-medm="-1" aria-label="Mês anterior">←</button><h2 style="text-transform:capitalize">' + esc(monthLabel(S.medMonth)) + '</h2><button type="button" class="btn" data-medm="1" aria-label="Próximo mês">→</button></div>' +
+      body = '<div class="toolbar"><button type="button" class="btn" data-medm="-1" aria-label="Mês anterior">←</button><h2>' + esc(capLabel(S.medMonth)) + '</h2><button type="button" class="btn" data-medm="1" aria-label="Próximo mês">→</button></div>' +
         '<section class="panel"><div class="table-wrap"><table><thead><tr><th>Médico</th>' + ROUT.map((g) => "<th>" + esc(g.title) + "</th>").join("") + "</tr></thead><tbody>" +
         (ops.length ? ops.map((x) => '<tr class="click" data-med="' + x.id + '"><td><b>' + esc(x.name) + '</b><div class="muted" style="font-size:12px">' + esc(x.specialty || "") + "</div></td>" +
           ROUT.map((g) => { const p = rotPct(x, S.medMonth, g); return '<td style="min-width:140px"><div class="prog" style="--p:' + p + '%"><i></i></div><div class="muted" style="font-size:12px">' + p + "%</div></td>"; }).join("") + "</tr>").join("")
@@ -928,8 +1211,9 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     return rows;
   }
   const openDem = (name) => S.demandas.filter((d) => d.assignee === name && d.status !== "feito");
-  const openPosts = (name) => S.posts.filter((p) => p.owner === name && !["agendado", "publicado"].includes(p.status));
-  const teamCount = (t) => openDem(t.name).length + openPosts(t.name).length + medPendingFor(t.roles).length;
+  const openPosts = (name) => S.posts.filter((p) => p.owner === name && !["agendado", "publicado", "trafego"].includes(p.status));
+  const personPlans = (name) => activePlans((p) => p.owner === name && !postDone(p));
+  const teamCount = (t) => openDem(t.name).length + personPlans(t.name).length + medPendingFor(t.roles).length + (t.roles.includes("Videomaker") ? videoItems().filter((i) => i.col === "edicao" || i.col === "alteracao").length : 0);
 
   function editDemanda(d, preset) {
     d = d || Object.assign({ status: "afazer", kind: "Arte avulsa", assignee: S.view === "equipe" && S.person ? S.person : "Luiza", clientId: S.filter !== "all" ? S.filter : "" }, preset || {});
@@ -944,7 +1228,9 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       const data = Object.assign({}, d, v); delete data.id;
       if (!d.id) data.created = new Date().toISOString();
       if (v.status === "feito" && d.status !== "feito") data.doneAt = new Date().toISOString();
-      return save("demandas", d.id || uid("d"), data);
+      const id = d.id || uid("d"); const ok = await save("demandas", id, data);
+      if (ok && v.assignee && v.assignee !== d.assignee) notify(v.assignee, "Nova demanda: " + v.title + (v.clientId ? " · " + cname(v.clientId) : ""), "demanda:" + id);
+      return ok;
     }, d.id ? () => del("demandas", d.id) : null);
   }
 
@@ -965,9 +1251,11 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
         items.map((d) => '<button type="button" class="card" draggable="true" data-dem="' + d.id + '" style="--c:' + esc(d.clientId ? ccolor(d.clientId) : "var(--muted)") + '"><span class="cl"><span class="dot"></span>' + esc(d.clientId ? cname(d.clientId) : "Interno") + '</span><span class="ct">' + esc(d.title) + '</span><span class="cm"><span class="pill">' + esc(d.kind || "Outro") + "</span>" + (d.status !== "feito" ? dueChip(d.due) : "") + "<span>· " + esc(d.assignee || "") + "</span>" + (d.link ? '<span class="pill ok">no Drive</span>' : "") + "</span>" + (d.requestedBy ? '<span class="cm">pedido por ' + esc(d.requestedBy) + "</span>" : "") + "</button>").join("") +
         "</section>";
     }).join("") + "</div></div>";
-    return '<div class="head"><div><div class="crumb">Operação / Demandas</div><h1>Demandas</h1><p class="lede">Pedidos avulsos dos clientes e demandas internas: artes extras, informativos, impressos, campanhas, eventos, ajustes. O planejamento mensal fica no Calendário de conteúdo.</p></div>' +
+    return '<div class="head"><div><div class="crumb">Operação / Demandas</div><h1>Demandas</h1><p class="lede">Cada planejamento mensal aparece como uma demanda só; abra para ver os posts como tarefas. Abaixo, os pedidos avulsos: artes extras, informativos, impressos, campanhas, eventos, ajustes.</p></div>' +
       '<div class="toolbar"><div class="seg">' + [["all", "Todos"]].concat(TEAM.map((t) => [t.name, t.name])).map(([v, l]) => '<button type="button" data-demwho="' + esc(v) + '" aria-pressed="' + (who === v) + '">' + esc(l) + "</button>").join("") + '</div><button type="button" class="btn primary" data-new="dem">Nova demanda</button></div></div>' +
-      filterBar() + board + '<p class="note">Arraste o cartão para mudar a situação. Concluídas ficam visíveis por 14 dias. Ao terminar, cole o link da entrega no Drive dentro da demanda.</p>';
+      filterBar() + (() => { const pls = activePlans((p) => (S.filter === "all" || p.clientId === S.filter) && (who === "all" || p.owner === who));
+        return '<div class="ph"><h2>Planejamentos</h2><span class="k">' + pls.length + '</span></div>' + (pls.length ? '<div class="plans">' + pls.map((pl) => planCard(pl)).join("") + "</div>" : '<p class="empty">Nenhum planejamento ativo.</p>'); })() +
+      '<div class="ph"><h2>Demandas avulsas</h2></div>' + board + '<p class="note">Arraste o cartão para mudar a situação. Concluídas ficam visíveis por 14 dias. Ao terminar, cole o link da entrega no Drive dentro da demanda.</p>';
   }
 
   function delegate(t) {
@@ -979,7 +1267,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     ], { title: t.title, assignee: t.delegateTo || "Vitor", due: t.due || "", notes: t.note || "", clientId: "" }, async (v) => {
       const id = t.demandaId || uid("d");
       const ok = await save("demandas", id, { title: v.title, assignee: v.assignee, due: v.due, clientId: v.clientId, notes: v.notes, status: "afazer", fromMatrix: t.id, created: new Date().toISOString() });
-      if (ok) await patch("matriz", t.id, { q: 3, delegateTo: v.assignee, demandaId: id });
+      if (ok) { await patch("matriz", t.id, { q: 3, delegateTo: v.assignee, demandaId: id }); notify(v.assignee, "Nova demanda: " + v.title, "demanda:" + id); }
       return ok;
     });
   }
@@ -1026,18 +1314,20 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     const person = TEAM.find((t) => t.name === S.person) || TEAM[0];
     const dem = S.demandas.filter((d) => d.assignee === person.name).sort((a, b) => (a.status === "feito") - (b.status === "feito") || byDate({ date: a.due }, { date: b.due }));
     const openD = dem.filter((d) => d.status !== "feito"), doneD = dem.filter((d) => d.status === "feito").slice(0, 15);
-    const posts = openPosts(person.name).sort(byDate);
+    const plans = personPlans(person.name);
     const med = medPendingFor(person.roles);
+    const vids = person.roles.includes("Videomaker") ? videoItems().filter((i) => i.col === "edicao" || i.col === "alteracao") : [];
     const demRow = (d) => '<li class="task' + (d.status === "feito" ? " done" : "") + '"><input type="checkbox" data-demdone="' + d.id + '"' + (d.status === "feito" ? " checked" : "") + ' aria-label="Concluir ' + esc(d.title) + '">' +
       '<div><button type="button" class="tt" data-dem="' + d.id + '" style="border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;font-weight:inherit;cursor:pointer">' + esc(d.title) + '</button><div class="tm">' + (d.status === "feito" ? "" : dueChip(d.due)) + (d.clientId ? "<span>" + esc(cname(d.clientId)) + "</span>" : "") + (d.notes ? "<span>" + esc(d.notes) + "</span>" : "") + (d.link ? '<a href="' + esc(d.link) + '" target="_blank" rel="noopener" class="pill ok" style="text-decoration:none">no Drive</a>' : "") + "</div></div>" +
       '<div class="ta">' + (d.status === "feito" ? "" : '<select data-demst="' + d.id + '" aria-label="Situação">' + DEM_ST.map(([v, l]) => '<option value="' + v + '"' + (d.status === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select>") + "</div></li>";
-    return '<div class="head"><div><div class="crumb">Geral / Equipe</div><h1>Pendências da <em>equipe</em></h1><p class="lede">Tudo o que está com cada pessoa: demandas delegadas, conteúdos sob responsabilidade e tarefas do processo dos médicos.</p></div>' +
+    return '<div class="head"><div><div class="crumb">Geral / Equipe</div><h1>Pendências da <em>equipe</em></h1><p class="lede">Tudo o que está com cada pessoa: demandas, planejamentos (cada um conta como uma pendência) e tarefas do processo dos médicos.</p></div>' +
       '<div class="toolbar"><button type="button" class="btn primary" data-new="dem">Nova demanda</button></div></div>' +
       '<div class="toolbar">' + TEAM.map((t) => '<button type="button" class="chip" data-person="' + t.name + '" aria-pressed="' + (t.name === person.name) + '">' + t.name + ' <span class="pill">' + teamCount(t) + "</span></button>").join("") + "</div>" +
-      '<div class="grid"><section class="panel dark c4"><div class="k">' + esc(person.what) + '</div><div class="big">' + (openD.length + posts.length + med.length) + '</div><div class="muted">pendências abertas</div></section>' +
+      '<div class="grid"><section class="panel dark c4"><div class="k">' + esc(person.what) + '</div><div class="big">' + (openD.length + plans.length + med.length + vids.length) + '</div><div class="muted">pendências abertas</div></section>' +
       '<section class="panel c8"><div class="ph"><h2>Demandas</h2><span class="k">' + openD.length + ' abertas</span></div><ul class="list">' + (openD.length ? openD.map(demRow).join("") : '<li class="empty">Nenhuma demanda aberta.</li>') + "</ul>" +
       (doneD.length ? '<details><summary class="k" style="cursor:pointer">Feitas recentemente · ' + doneD.length + '</summary><ul class="list">' + doneD.map(demRow).join("") + "</ul></details>" : "") + "</section>" +
-      '<section class="panel c6"><div class="ph"><h2>Conteúdos com ' + esc(person.name) + '</h2><span class="k">' + posts.length + '</span></div><ul class="list">' + (posts.length ? posts.map(postRow).join("") : '<li class="empty">Nenhum conteúdo sob responsabilidade.</li>') + "</ul></section>" +
+      (vids.length ? '<section class="panel c12"><div class="ph"><h2>Vídeos para editar</h2><button type="button" class="btn ghost" data-go="videos">Abrir vídeos</button></div><ul class="list">' + vids.map((i) => '<li><button type="button" class="row" ' + (i.t === "post" ? "data-post" : "data-dem") + '="' + i.o.id + '" style="--c:' + esc(i.o.clientId ? ccolor(i.o.clientId) : "var(--muted)") + '"><span class="dot"></span><span class="t">' + esc(i.o.title) + '<div class="s">' + esc(i.o.clientId ? cname(i.o.clientId) : "Interno") + '</div></span><span class="pill ' + (i.col === "alteracao" ? "bad" : "acc") + '">' + (i.col === "alteracao" ? "alteração" : "editar") + "</span></button></li>").join("") + "</ul></section>" : "") +
+      '<section class="panel c6"><div class="ph"><h2>Planejamentos com ' + esc(person.name) + '</h2><span class="k">' + plans.length + '</span></div>' + (plans.length ? '<div style="display:grid;gap:8px">' + plans.map((pl) => planCard(pl, person.name)).join("") + "</div>" : '<p class="empty">Nenhum planejamento com posts em aberto.</p>') + "</section>" +
       '<section class="panel c6"><div class="ph"><h2>Processo dos médicos</h2><span class="k">' + esc(person.roles.join(", ")) + '</span></div><ul class="checks">' + (med.length ? med.map(([x, key, label, stage, tag]) => '<li><label><input type="checkbox" data-mck="' + esc(key) + '" data-mid="' + x.id + '"><span class="lbl"><b>' + esc(x.name) + "</b> · " + esc(label) + "</span>" + roleTag(stage, tag) + "</label></li>").join("") : '<li class="empty">Nada liberado agora.</li>') + "</ul></section></div>" +
       '<p class="note">Cada pessoa abre esta aba e escolhe o próprio nome. Ao terminar, marca a caixa e cola o link da entrega no Drive.</p>';
   }
@@ -1076,8 +1366,50 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       '<p class="note">Para atualizar os números, peça ao Claude o arquivo de tráfego do cliente e importe pelo botão Importar arquivo, na barra lateral.</p>';
   }
 
+  const DOC_KIND = ["Contrato", "Nota fiscal", "Aditivo", "Proposta", "Boleto / recibo", "Outro"];
+  function finTabs() {
+    const tab = S.finTab || "geral";
+    return '<div class="toolbar"><button type="button" class="chip" data-fintab="geral" aria-pressed="' + (tab === "geral") + '">Painel geral</button>' +
+      S.clients.map((c) => '<button type="button" class="chip" data-fintab="' + c.id + '" aria-pressed="' + (tab === c.id) + '" style="--c:' + esc(c.color) + '"><span class="dot"></span>' + esc(c.name) + "</button>").join("") + "</div>";
+  }
+  function editDoc(d, preset) {
+    d = d || Object.assign({ kind: "Nota fiscal", date: today() }, preset || {});
+    openDrawer(d.id ? d.kind : "Novo documento", [
+      { type: "row", fields: [{ id: "kind", label: "Tipo", type: "select", options: DOC_KIND }, { id: "number", label: "Número", ph: "Ex.: NF 0142" }] },
+      { type: "row", fields: [{ id: "date", label: "Data de emissão", type: "date" }, { id: "amount", label: "Valor (R$)", type: "number" }] },
+      { id: "title", label: "Descrição", ph: "Ex.: Mensalidade de novembro" },
+      { type: "row", fields: [{ id: "start", label: "Início (contrato)", type: "date" }, { id: "end", label: "Fim / renovação (contrato)", type: "date" }] },
+      { id: "link", label: "Link do arquivo no Drive", type: "url", ph: "https://drive.google.com/…" },
+      { id: "notes", label: "Observações", type: "textarea" },
+    ], d, async (v) => { const data = Object.assign({}, d, v); delete data.id; if (!d.id) data.created = new Date().toISOString(); return save("findocs", d.id || uid("doc"), data); },
+    d.id ? () => del("findocs", d.id) : null);
+  }
+  function vFinCliente(cid) {
+    const c = client(cid); if (!c) { S.finTab = "geral"; return vFinanceiro(); }
+    const fc = S.finclient[cid] || {};
+    const y = String(new Date().getFullYear());
+    const rec = S.finrec.filter((r) => r.clientId === cid && r.kind === "receber").reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const entries = S.fin.filter((e) => e.clientId === cid || (e.partner && e.partner === c.name)).sort((a, b) => byDate(b, a));
+    const got = entries.filter((e) => e.kind === "receber" && e.status === "pago" && (e.date || "").startsWith(y)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const open = entries.filter((e) => e.kind === "receber" && e.status !== "pago").reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const nfMissing = entries.filter((e) => e.kind === "receber" && !e.nf && e.date <= today()).length;
+    const docs = S.findocs.filter((d) => d.clientId === cid).sort((a, b) => (b.date || "") < (a.date || "") ? -1 : 1);
+    const docRow = (d) => '<tr class="click" data-doc="' + d.id + '"><td><span class="pill ' + (d.kind === "Contrato" || d.kind === "Aditivo" ? "acc" : d.kind === "Nota fiscal" ? "ok" : "") + '">' + esc(d.kind) + "</span></td><td>" + esc(d.number || "") + "</td><td>" + esc(d.title || "") + (d.kind === "Contrato" && d.end ? '<div class="muted" style="font-size:12px">vigência até ' + dShort(d.end) + "/" + d.end.slice(0, 4) + "</div>" : "") + "</td><td>" + (d.date ? dShort(d.date) + "/" + d.date.slice(2, 4) : "") + '</td><td class="num">' + (d.amount ? brl(d.amount) : "") + "</td><td>" + (d.link ? '<a class="btn ghost" href="' + esc(d.link) + '" target="_blank" rel="noopener">Abrir</a>' : '<span class="muted">sem arquivo</span>') + "</td></tr>";
+    return '<div class="head"><div><div class="crumb">Operação / Financeiro · só você</div><h1>' + esc(c.name) + '</h1><p class="lede">Contratos, notas fiscais e lançamentos deste cliente.</p></div>' +
+      '<div class="toolbar">' + (fc.drive ? '<a class="btn" href="' + esc(fc.drive) + '" target="_blank" rel="noopener">Pasta financeira no Drive</a>' : "") + '<button type="button" class="btn" data-findrive="' + cid + '">' + (fc.drive ? "Trocar pasta" : "Definir pasta no Drive") + '</button><button type="button" class="btn primary" data-newdoc="' + cid + '">Novo documento</button></div></div>' + finTabs() +
+      '<div class="grid"><section class="panel dark c4"><div class="k">Mensalidade contratada</div><div class="big">' + brl(rec) + '</div><div class="muted">soma dos recorrentes</div></section>' +
+      '<section class="panel c4"><div class="k">Recebido em ' + y + '</div><div class="big in">' + brl(got) + "</div></section>" +
+      '<section class="panel c4"><div class="k">Em aberto</div><div class="big out">' + brl(open) + '</div><div class="muted">' + (nfMissing ? nfMissing + " recebimento" + (nfMissing > 1 ? "s" : "") + " sem nota fiscal emitida" : "notas fiscais em dia") + "</div></section></div>" +
+      '<section class="panel"><div class="ph"><h2>Contratos e documentos</h2><span class="k">' + docs.length + '</span></div><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Número</th><th>Descrição</th><th>Emissão</th><th class="num">Valor</th><th>Arquivo</th></tr></thead><tbody>' +
+      (docs.length ? docs.map(docRow).join("") : '<tr><td colspan="6" class="empty">Nenhum documento. Clique em Novo documento e cole o link do contrato ou da nota no Drive.</td></tr>') + "</tbody></table></div></section>" +
+      '<section class="panel"><div class="ph"><h2>Lançamentos</h2><span class="k">todos os meses</span></div><div class="table-wrap"><table><thead><tr><th>Venc.</th><th>Descrição</th><th>Tipo</th><th>NF</th><th class="num">Valor</th><th>Situação</th></tr></thead><tbody>' +
+      (entries.length ? entries.map((e) => '<tr class="click" data-finrow="' + e.id + '"><td>' + dShort(e.date) + "/" + (e.date || "").slice(2, 4) + "</td><td>" + esc(e.desc) + "</td><td>" + esc(FKN[e.kind] || e.kind) + "</td><td>" + (e.kind === "receber" ? (e.nf ? '<span class="pill ok">emitida</span>' : '<span class="pill warn">emitir</span>') : "") + '</td><td class="num ' + (e.kind === "receber" ? "in" : "out") + '">' + (e.kind === "receber" ? "+ " : "− ") + brl(e.amount) + '</td><td><button type="button" class="pill ' + (e.status === "pago" ? "ok" : "warn") + '" data-paytoggle="' + e.id + '" style="border:0">' + (e.status === "pago" ? (e.kind === "receber" ? "recebido" : "pago") : "pendente") + "</button></td></tr>").join("") : '<tr><td colspan="6" class="empty">Nenhum lançamento deste cliente.</td></tr>') +
+      "</tbody></table></div></section>";
+  }
+
   function vFinanceiro() {
     if (!S.owner) return '<h1>Financeiro</h1><p class="lede">Esta área é só da dona da central.</p>';
+    if (S.finTab && S.finTab !== "geral") return vFinCliente(S.finTab);
     const m = S.finMonth;
     const items = S.fin.filter((e) => monthOf(e.date) === m).sort(byDate);
     const sum = (f) => items.filter(f).reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -1085,7 +1417,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     const outP = sum((e) => e.kind !== "receber" && e.status !== "pago"), outR = sum((e) => e.kind !== "receber" && e.status === "pago");
     const missing = S.finrec.filter((r) => !S.fin.some((e) => e.id === r.id + "_" + m)).length;
     return '<div class="head"><div><div class="crumb">Operação / Financeiro · só você</div><h1>Financeiro</h1><p class="lede">Recebimentos, pagamentos a parceiros, notas fiscais, gastos e investimentos.</p></div>' +
-      '<div class="toolbar"><button type="button" class="btn" data-fin="-1" aria-label="Mês anterior">←</button><h2 style="text-transform:capitalize">' + esc(monthLabel(m)) + '</h2><button type="button" class="btn" data-fin="1" aria-label="Próximo mês">→</button><button type="button" class="btn primary" data-new="fin">Novo lançamento</button></div></div>' +
+      '<div class="toolbar"><button type="button" class="btn" data-fin="-1" aria-label="Mês anterior">←</button><h2>' + esc(capLabel(m)) + '</h2><button type="button" class="btn" data-fin="1" aria-label="Próximo mês">→</button><button type="button" class="btn primary" data-new="fin">Novo lançamento</button></div></div>' + finTabs() +
       '<div class="grid">' +
       '<section class="panel c4"><div class="k">A receber</div><div class="big in">' + brl(inP) + '</div><div class="muted">Já recebido: ' + brl(inR) + "</div></section>" +
       '<section class="panel c4"><div class="k">A pagar e gastos</div><div class="big out">' + brl(outP) + '</div><div class="muted">Já pago: ' + brl(outR) + "</div></section>" +
@@ -1110,8 +1442,10 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     $("#nav-matriz").hidden = !S.owner;
     $("#b-equipe").textContent = TEAM.filter((t) => t.name !== "Luiza").reduce((s, t) => s + teamCount(t), 0) || "";
     $("#b-medico").textContent = S.medicos.filter((x) => x.status !== "pausado").length || "";
+    $("#b-videos").textContent = (S.posts.filter((p) => (p.format === "Reels" || p.format === "Vídeo") && !postDone(p)).length + S.demandas.filter((d) => d.kind === "Vídeo" && d.status !== "feito").length) || "";
     $("#b-demandas").textContent = S.demandas.filter((d) => d.status !== "feito").length || "";
-    const v = { geral: vGeral, matriz: vMatriz, equipe: vEquipe, demandas: vDemandas, conteudo: vConteudo, aprovacao: vAprovacao, painel: vPainel, medico: vMedico, clientes: vClientes, trafego: vTrafego, financeiro: vFinanceiro }[S.view] || vGeral;
+    $("#b-avisos").textContent = myNotifs().filter((n) => !n.read).length || "";
+    const v = { avisos: vAvisos, geral: vGeral, matriz: vMatriz, equipe: vEquipe, demandas: vDemandas, plano: vPlano, videos: vVideos, conteudo: vConteudo, aprovacao: vAprovacao, painel: vPainel, medico: vMedico, clientes: vClientes, trafego: vTrafego, financeiro: vFinanceiro }[S.view] || vGeral;
     const scroller = $(".kanban-wrap"); const sx = scroller ? scroller.scrollLeft : 0;
     $("#main").innerHTML = (S.err ? '<div class="status err" role="alert">' + esc(S.err) + "</div>" : "") +
       (!S.ready ? '<div class="status">Carregando seus dados…</div>' : "") + v();
@@ -1121,10 +1455,36 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   function go(view) { S.view = view; S.err = ""; try { localStorage.setItem("nexo-view", view); } catch (e) {} render(); window.scrollTo(0, 0); }
 
   document.addEventListener("click", async (ev) => {
-    const el = ev.target.closest("[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rec],[data-genrec],[data-newdate]");
+    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rec],[data-genrec],[data-newdate]");
     if (!el || el.closest("dialog")) return;
     const d = el.dataset;
     if (d.demwho) { S.demWho = d.demwho; return render(); }
+    if (d.eye) { S.hideMoney = !S.hideMoney; try { localStorage.setItem("nexo-hide", S.hideMoney ? "1" : "0"); } catch (e) {} return render(); }
+    if (d.agendacfg) { const cur = S.finclient._agenda || {}; return openDrawer("Agenda do Google", [{ id: "ids", label: "Endereço da agenda (um por linha)", type: "textarea", ph: "seuemail@dominio.com.br" }], cur, async (v) => save("finclient", "_agenda", { ids: v.ids })); }
+    if (d.pdf) return printPlan();
+    if (d.sendprod) return sendProd();
+    if (d.planmode) { S.planMode = d.planmode; return render(); }
+    if (d.notif) { const n = S.notifs.find((x) => x.id === d.notif); if (n && !n.read) patch("notifs", n.id, { read: true }); return openTarget(n && n.target); }
+    if (d.readall) { const b = db.batch(); myNotifs().filter((n) => !n.read).forEach((n) => b.update(db.collection("notifs").doc(n.id), { read: true })); try { await b.commit(); } catch (e) {} return; }
+    if (d.ideapost) { const i = S.ideias.find((x) => x.id === d.ideapost); return editPost(null, { clientId: i.clientId || (S.clients[0] || {}).id, title: i.text, refs: i.link || "", date: S.calMonth + "-01" }); }
+    if (d.ideadel) { const key = "idea:" + d.ideadel; if (S.rmPending !== key) { S.rmPending = key; render(); setTimeout(() => { if (S.rmPending === key) { S.rmPending = null; render(); } }, 3000); return; } S.rmPending = null; return del("ideias", d.ideadel); }
+    if (d.fintab) { S.finTab = d.fintab; return render(); }
+    if (d.doc) return editDoc(S.findocs.find((x) => x.id === d.doc));
+    if (d.newdoc) return editDoc(null, { clientId: d.newdoc });
+    if (d.findrive) { const cur = S.finclient[d.findrive] || {}; return openDrawer("Pasta financeira · " + cname(d.findrive), [{ id: "drive", label: "Link da pasta no Drive (contratos e notas)", type: "url", ph: "https://drive.google.com/…" }], cur, async (v) => save("finclient", d.findrive, Object.assign({}, cur, v))); }
+    if (d.plan) { S.plan = d.plan; S.psel = new Set(); return go("plano"); }
+    if (d.pctab) { S.pcTab = d.pctab; return render(); }
+    if (d.pcm) { S.pcMonth = addMonth(S.pcMonth || thisMonth(), Number(d.pcm)); return render(); }
+    if (d.newpost) return editPost(null, { clientId: d.newpost, date: (d.newpostm || thisMonth()) + "-01" });
+    if (d.newpostplan) { const [cid, m] = S.plan.split("|"); return editPost(null, { clientId: cid, date: m + "-01" }); }
+    if (d.newvideo) return editDemanda(null, { kind: "Vídeo", assignee: "Maju", vstage: "gravacao", clientId: S.filter !== "all" ? S.filter : "" });
+    if (d.bulk) {
+      const st = $("#bulk-st").value; const ids = [...S.psel]; if (!ids.length) return;
+      try { const b = db.batch(); ids.forEach((id) => b.update(db.collection("posts").doc(id), { status: st })); await b.commit(); if (st === "trafego") ids.forEach(ensureTraffic); S.psel = new Set(); render(); }
+      catch (e) { setErr("Não consegui mover os posts. Tente de novo."); }
+      return;
+    }
+    if (d.exportplan) return exportPlan();
     if (d.newdemc) return editDemanda(null, { clientId: d.newdemc });
     if (d.person) { S.person = d.person; try { localStorage.setItem("nexo-person", d.person); } catch (e) {} return render(); }
     if (d.dem) return editDemanda(S.demandas.find((x) => x.id === d.dem));
@@ -1188,6 +1548,9 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     const ck = ev.target.closest && ev.target.closest("input[data-mck]");
     const pr = ev.target.closest && ev.target.closest("select[data-prio]");
     const t = ev.target;
+    if (t.dataset && t.dataset.psel) { t.checked ? S.psel.add(t.dataset.psel) : S.psel.delete(t.dataset.psel); render(); return; }
+    if (t.dataset && t.dataset.pselall) { const [cid, m] = (S.plan || "").split("|"); S.psel = new Set(t.checked ? S.posts.filter((p) => p.clientId === cid && monthOf(p.date) === m).map((p) => p.id) : []); render(); return; }
+    if (t.dataset && t.dataset.pst) { patch("posts", t.dataset.pst, { status: t.value }); return; }
     if (t.dataset && t.dataset.mxdone) { patch("matriz", t.dataset.mxdone, t.checked ? { done: true, doneAt: new Date().toISOString() } : { done: false, doneAt: null }); return; }
     if (t.dataset && t.dataset.mxq) { patch("matriz", t.dataset.mxq, { q: Number(t.value) }); return; }
     if (t.dataset && t.dataset.demdone) { patch("demandas", t.dataset.demdone, t.checked ? { status: "feito", doneAt: new Date().toISOString() } : { status: "afazer", doneAt: null }); return; }
@@ -1204,6 +1567,12 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   });
 
   document.addEventListener("submit", async (ev) => {
+    if (ev.target.id === "idea-form") {
+      ev.preventDefault();
+      const text = $("#idea-text").value.trim(); if (!text) return;
+      if (await save("ideias", uid("i"), { text, clientId: $("#idea-client").value, kind: $("#idea-kind").value, link: $("#idea-link").value.trim(), by: S.me || "", created: new Date().toISOString() })) { $("#idea-text").value = ""; $("#idea-link").value = ""; }
+      return;
+    }
     if (ev.target.id !== "mx-add") return;
     ev.preventDefault();
     const title = $("#mx-title").value.trim(); if (!title) return;
@@ -1220,8 +1589,10 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     const col = ev.target.closest && ev.target.closest(".col"); if (!col) return;
     ev.preventDefault(); col.classList.remove("over");
     const [kind, id] = ev.dataTransfer.getData("text/plain").split(":");
-    if (kind === "post") { const p = S.posts.find((x) => x.id === id); if (p && col.dataset.col && p.status !== col.dataset.col) patch("posts", id, { status: col.dataset.col }); }
-    if (kind === "dem") { const d = S.demandas.find((x) => x.id === id); const st = col.dataset.dcol; if (d && st && d.status !== st) patch("demandas", id, Object.assign({ status: st }, st === "feito" ? { doneAt: new Date().toISOString() } : {})); }
+    if (col.dataset.vcol) { setVstage(kind, id, col.dataset.vcol); return; }
+    const xc = col.dataset.xcol;
+    if (kind === "post") { const p = S.posts.find((x) => x.id === id); const st = xc ? (postCol(p || {}) === xc ? null : COL_TO_POST[xc]) : col.dataset.col; if (p && st && p.status !== st) patch("posts", id, { status: st }); }
+    if (kind === "dem") { const d = S.demandas.find((x) => x.id === id); const st = xc || col.dataset.dcol; if (d && st && d.status !== st) patch("demandas", id, Object.assign({ status: st }, st === "feito" ? { doneAt: new Date().toISOString() } : {})); }
   });
 
   // ---------- boot ----------
@@ -1229,8 +1600,9 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   try {
     const hv = (location.hash || "").slice(1);
     S.person = localStorage.getItem("nexo-person") || null;
-    S.view = ["geral", "matriz", "equipe", "demandas", "conteudo", "aprovacao", "painel", "medico", "clientes", "trafego", "financeiro"].includes(hv) ? hv : (localStorage.getItem("nexo-view") || "geral");
-    S.mode = localStorage.getItem("nexo-mode") || "quadro";
+    S.view = ["geral", "avisos", "matriz", "equipe", "demandas", "videos", "conteudo", "aprovacao", "painel", "medico", "clientes", "trafego", "financeiro"].includes(hv) ? hv : (localStorage.getItem("nexo-view") || "geral");
+    S.mode = localStorage.getItem("nexo-mode") || "planos";
+    S.hideMoney = localStorage.getItem("nexo-hide") === "1";
     S.medTab = localStorage.getItem("nexo-medtab") || "implantacao";
   } catch (e) {}
   // ---------- acesso (Firebase) ----------
@@ -1246,7 +1618,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   // Quem pode entrar. As senhas NÃO ficam aqui: são criadas no Firebase (Authentication → Usuários).
   const OWNER_EMAIL = "luizasouzafurtado@gmail.com";
   const PEOPLE_BY_EMAIL = { "luizasouzafurtado@gmail.com": "Luiza", "vitorcoutinhosoares@icloud.com": "Vitor", "majudinizsilva@gmail.com": "Maju" };
-  const COLLECTIONS = ["clients", "posts", "traffic", "demandas", "medicos", "brand", "metrics", "fin", "finrec", "matriz"];
+  const COLLECTIONS = ["clients", "posts", "traffic", "demandas", "medicos", "brand", "metrics", "fin", "finrec", "findocs", "finclient", "matriz", "ideias", "notifs"];
 
   $("#cover-logo").src = $(".brand img").src;
   const msg = (t, ok) => { const m = $("#login-msg"); m.textContent = t || ""; m.classList.toggle("ok", !!ok); };
@@ -1255,7 +1627,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
 
   function stopData() {
     while (unsubs.length) { try { unsubs.pop()(); } catch (e) {} }
-    Object.assign(S, { clients: [], posts: [], traffic: [], demandas: [], medicos: [], brand: {}, metrics: {}, fin: [], finrec: [], matriz: [], ready: false, owner: false, me: null });
+    Object.assign(S, { ideias: [], notifs: [], clients: [], posts: [], traffic: [], demandas: [], medicos: [], brand: {}, metrics: {}, fin: [], finrec: [], findocs: [], finclient: {}, matriz: [], ready: false, owner: false, me: null });
   }
   function startData(email) {
     S.owner = email === OWNER_EMAIL; S.me = PEOPLE_BY_EMAIL[email];
@@ -1267,10 +1639,12 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     listen("posts", "posts", byDate);
     listen("traffic", "traffic");
     listen("demandas", "demandas");
+    listen("ideias", "ideias");
+    listen("notifs", "notifs");
     listen("medicos", "medicos", (a, b) => (a.name || "") < (b.name || "") ? -1 : 1);
     listenMap("brand", "brand");
     listenMap("metrics", "metrics");
-    if (S.owner) { listen("matriz", "matriz"); listen("fin", "fin", byDate); listen("finrec", "finrec", (a, b) => (Number(a.day) || 0) - (Number(b.day) || 0)); }
+    if (S.owner) { listen("matriz", "matriz"); listen("fin", "fin", byDate); listen("finrec", "finrec", (a, b) => (Number(a.day) || 0) - (Number(b.day) || 0)); listen("findocs", "findocs"); listenMap("finclient", "finclient"); }
     render();
   }
 
@@ -1306,8 +1680,12 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       const f = ev.target.files && ev.target.files[0]; if (!f || !S.owner) return;
       try {
         const data = JSON.parse(await f.text()); let n = 0, batch = db.batch(), inBatch = 0;
+        const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
         for (const col of COLLECTIONS) for (const [id, doc] of Object.entries(data[col] || {})) {
-          batch.set(db.collection(col).doc(id), doc); n++;
+          // métricas e guias podem vir pelo nome do cliente quando o código dele não é conhecido
+          let docId = id;
+          if ((col === "metrics" || col === "brand") && !S.clients.some((c) => c.id === id)) { const c = S.clients.find((x) => norm(x.name) === norm(id)); if (c) docId = c.id; else continue; }
+          batch.set(db.collection(col).doc(docId), doc); n++;
           if (++inBatch === 400) { await batch.commit(); batch = db.batch(); inBatch = 0; }
         }
         if (inBatch) await batch.commit();
