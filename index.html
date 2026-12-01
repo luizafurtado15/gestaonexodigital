@@ -221,6 +221,22 @@ label.btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.ftag { font-family: var(--mono); font-size: 10.5px; font-weight: 500; padding: 2px 8px; border-radius: 99px; white-space: nowrap; border: 1px solid transparent; }
+.ft-feed { background: var(--accent-soft); color: var(--accent); }
+.ft-car { background: #ece6fb; color: #5b3fb0; }
+.ft-reels { background: #fde4ea; color: #b3264b; }
+.ft-stories { background: #fdf0d9; color: #9a5a00; }
+.ft-video { background: var(--soft); color: var(--muted); }
+:root[data-theme="dark"] .ft-car { background: #2a2245; color: #c6b5ff; } :root[data-theme="dark"] .ft-reels { background: #3a1a24; color: #ff9ab4; } :root[data-theme="dark"] .ft-stories { background: #33270f; color: #f3c46b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ft-car { background: #2a2245; color: #c6b5ff; } :root:not([data-theme="light"]) .ft-reels { background: #3a1a24; color: #ff9ab4; } :root:not([data-theme="light"]) .ft-stories { background: #33270f; color: #f3c46b; } }
+.dests { display: flex; flex-wrap: wrap; gap: 8px; }
+.dchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 13px; cursor: pointer; background: var(--surface); }
+.dchip input { accent-color: var(--accent); }
+.destbox { display: grid; gap: 6px; border: 1px dashed var(--line); border-radius: 12px; padding: 10px; margin-top: 8px; }
+.destbox textarea { width: 100%; min-height: 70px; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+.igmulti { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.igstory .igmedia { position: relative; border-radius: 14px; overflow: hidden; }
+.igstorytop { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 6px; color: #ffffff; font-size: 12px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
 .notice { display: block; width: 100%; text-align: left; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); border-radius: 12px; padding: 12px 16px; font-size: 14px; }
 .btn.eye { display: inline-flex; align-items: center; padding: 7px 10px; }
 .ghostcard { border-style: dashed; background: transparent; opacity: 0.85; }
@@ -396,7 +412,29 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   const ST = [["pauta", "Pauta"], ["texto", "Roteiro e legenda"], ["producao", "Produção"], ["aprovacao", "Aprovação do cliente"], ["aprovado", "Aprovado"], ["agendado", "Programar"], ["trafego", "Tráfego"]];
   const STN = Object.fromEntries(ST); STN.publicado = "Programar";
   const stOf = (p) => p.status === "publicado" ? "agendado" : (p.status || "pauta");
-  const FORMATS = ["Post", "Carrossel", "Reels", "Stories", "Vídeo"];
+  const FORMATS = [["Post", "Feed (imagem)"], ["Carrossel", "Carrossel"], ["Reels", "Reels"], ["Stories", "Stories"], ["Vídeo", "Vídeo (outros)"]];
+  // Etiqueta colorida do formato em todos os cartões: Feed, Carrossel, Reels, Stories
+  const FMT_LABEL = { Post: "Feed", Carrossel: "Carrossel", Reels: "Reels", Stories: "Stories", "Vídeo": "Vídeo" };
+  // Perfis do Instagram de cada cliente (um cliente pode ter mais de um, como Solar e Maxx)
+  const PERFIS_PADRAO = {
+    solar: [{ nome: "Solar Tintas", handle: "solartintasluziania", igId: "17841408578753419" }, { nome: "Maxx Atacadista", handle: "maxxatacadistaa", igId: "17841475471070293" }],
+    motoecia: [{ nome: "Moto e Cia", handle: "motoeciaoficial", igId: "17841404157876350" }],
+    nayara: [{ nome: "Dra. Nayara Lira", handle: "nayaraliram.adv", igId: "17841404145490471" }],
+    carol: [{ nome: "Dra. Carolina Freitas", handle: "carolinafreitasadv", igId: "17841408484894231" }],
+    nexo: [{ nome: "Nexo Digital", handle: "mednexodigital", igId: "17841406085098898" }],
+  };
+  const cleanHandle = (h) => String(h || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[\/?#\s].*$/, "").replace(/^@/, "");
+  function profilesOf(cid) {
+    const c = client(cid) || {};
+    const lines = String(c.perfis || "").split("\n").map((l) => l.trim()).filter(Boolean);
+    if (lines.length) return lines.map((l) => { const parts = l.split("|").map((x) => x.trim()); const id = parts.find((x) => /^\d{6,}$/.test(x)) || ""; const h = parts.find((x) => x.startsWith("@")) || ""; const nome = parts.find((x) => x && x !== id && x !== h) || cleanHandle(h); return { nome, handle: cleanHandle(h), igId: id }; }).filter((x) => x.igId);
+    if (PERFIS_PADRAO[cid]) return PERFIS_PADRAO[cid];
+    if (/mota/i.test(c.name || "")) return [{ nome: c.name, handle: "motaprevadv", igId: "17841427392717634" }];
+    if (c.igId) return [{ nome: c.name || "", handle: cleanHandle(c.instagram), igId: String(c.igId).trim() }];
+    return [];
+  }
+  const fmtLabel = (f) => FMT_LABEL[f || "Post"] || f || "Feed";
+  const fmtTag = (f) => '<span class="ftag ft-' + ({ Post: "feed", Carrossel: "car", Reels: "reels", Stories: "stories" }[f || "Post"] || "video") + '">' + esc(fmtLabel(f)) + "</span>";
   const PEOPLE = ["Luiza", "Vitor", "Maju", "Apresentadores", "Cliente"];
   const TR_KIND = ["Demanda", "Campanha", "Acompanhamento", "Atualização"];
   const TR_ST = [["aberto", "Aberto"], ["andamento", "Em andamento"], ["cliente", "Aguardando cliente"], ["feito", "Concluído"]];
@@ -567,10 +605,12 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
 
   function editPost(p, preset) {
     p = p || Object.assign({ status: "pauta", format: "Post", owner: "Luiza", clientId: S.filter !== "all" ? S.filter : (S.clients[0] || {}).id }, preset || {});
-    const pid = p.id || uid("p"); S.pm = { pid, p, media: (p.media || []).slice() };
+    const pid = p.id || uid("p"); S.pm = { pid, p, media: (p.media || []).slice(), dest: {} };
+    (p.destinos || []).forEach((d, i) => { S.pm.dest[d.igId] = { on: true, caption: d.caption || "", media: (d.media || []).slice() }; });
     openDrawer(p.id ? "Conteúdo" : "Novo conteúdo", [
       { id: "title", label: "Título / pauta", required: true, ph: "Ex.: 3 erros ao pedir o auxílio-acidente" },
       { type: "row", fields: [{ id: "clientId", label: "Cliente", type: "select", options: clientOpts() }, { id: "format", label: "Formato", type: "select", options: FORMATS }] },
+      { type: "html", html: '<div class="field"><label>Publicar em</label><div id="dest-slot"></div></div>' },
       { type: "row", fields: [{ id: "date", label: "Data de postagem", type: "date" }, { id: "time", label: "Horário", type: "time" }] },
       { type: "row", fields: [{ id: "status", label: "Etapa", type: "select", options: ST }, { id: "owner", label: "Responsável", type: "select", options: PEOPLE }] },
       { id: "caption", label: "Legenda", type: "textarea", ph: "Texto que vai no post" },
@@ -582,6 +622,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     ], p, async (v) => {
       const data = Object.assign({}, p, v); delete data.id;
       data.media = S.pm.media;
+      data.destinos = chosenDest(data.clientId);
       if (data.status === "agendado") data.robo = null; // reprogramar zera o estado do robô
       if (!p.id) data.created = new Date().toISOString();
       if (data.status === "agendado" && !gateSchedule(Object.assign({ id: pid }, data))) return false;
@@ -599,7 +640,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   const curFmt = () => { const e = $("#f-format"); return e ? e.value : ((S.pm && S.pm.p.format) || "Post"); };
   const curVal = (id) => { const e = $("#f-" + id); return e ? e.value : ""; };
   const igHandle = (cid) => { const h = String((client(cid) || {}).instagram || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[\/?#\s].*$/, "").replace(/^@/, ""); return "@" + (h || "seuperfil"); };
-  const missingFor = (x) => { const m = []; if (!(x.media && x.media.length)) m.push("mídia"); if (!String(x.caption || "").trim()) m.push("legenda"); if (!x.date) m.push("data"); if (!x.time) m.push("horário"); return m; };
+  const missingFor = (x) => { const m = []; if (!(x.media && x.media.length)) m.push("mídia"); if (x.format !== "Stories" && !String(x.caption || "").trim()) m.push("legenda"); if (!x.date) m.push("data"); if (!x.time) m.push("horário"); if (profilesOf(x.clientId).length && !(x.destinos && x.destinos.length)) m.push("perfil onde publicar"); return m; };
   // Programar só com mídia, legenda, data e horário. Se falta a arte ou o vídeo, avisa quem produz (sem parar na Luiza)
   function gateSchedule(x) {
     const miss = missingFor(x); if (!miss.length) return true;
@@ -607,7 +648,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     if (miss.includes("mídia")) notify(isVideoPost(x) ? "Maju" : "Vitor", "Falta a mídia de “" + (x.title || "post") + "” (" + cname(x.clientId) + ")", "post:" + (x.id || ""));
     return false;
   }
-  function igPreview(p, media, cid) {
+  function igPreview(p, media, cid, handle) {
     const list = media || [], fmt = p.format || "Post", first = list[0];
     const ratio = isVidFmt(fmt) || fmt === "Stories" ? "9 / 16" : "4 / 5";
     const inner = first ? (first.type === "video" ? '<video src="' + esc(first.url) + '" muted playsinline preload="metadata"></video>' : '<img src="' + esc(first.url) + '" alt="">')
@@ -615,20 +656,23 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     const count = list.length > 1 ? '<span class="igcount">1/' + list.length + "</span>" : "";
     const dots = list.length > 1 ? '<div class="igdots">' + list.map((_, i) => '<i class="' + (i === 0 ? "on" : "") + '"></i>').join("") + "</div>" : "";
     const cap = String(p.caption || "").trim();
-    return '<div class="igp"><div class="igtop"><span class="igav" style="background:' + esc(ccolor(cid)) + '">' + esc((cname(cid) || "?").charAt(0)) + "</span><span>" + esc(igHandle(cid)) + '</span></div>' +
+    const hd = handle ? "@" + handle : igHandle(cid);
+    if (fmt === "Stories") return '<div class="igp igstory"><div class="igmedia" style="aspect-ratio:9 / 16">' + inner + '<div class="igstorytop"><span class="igav" style="background:' + esc(ccolor(cid)) + '">' + esc((cname(cid) || "?").charAt(0)) + "</span><span>" + esc(hd) + "</span></div></div></div>";
+    return '<div class="igp"><div class="igtop"><span class="igav" style="background:' + esc(ccolor(cid)) + '">' + esc((cname(cid) || "?").charAt(0)) + "</span><span>" + esc(hd) + '</span></div>' +
       '<div class="igmedia" style="aspect-ratio:' + ratio + '">' + inner + count + dots + "</div>" +
       '<div class="igact" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div>' +
-      '<div class="igcap"><b>' + esc(igHandle(cid)) + "</b> " + (cap ? esc(cap) : '<span class="muted">Sem legenda ainda</span>') + "</div></div>";
+      '<div class="igcap"><b>' + esc(hd) + "</b> " + (cap ? esc(cap) : '<span class="muted">Sem legenda ainda</span>') + "</div></div>";
   }
   const loadImage = (f) => new Promise((res, rej) => { const u = URL.createObjectURL(f); const im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Não consegui ler essa imagem. Salve como JPG ou PNG.")); }; im.src = u; });
   const videoDims = (f) => new Promise((res) => { const v = document.createElement("video"); const u = URL.createObjectURL(f); v.preload = "metadata"; v.onloadedmetadata = () => { res({ w: v.videoWidth, h: v.videoHeight }); URL.revokeObjectURL(u); }; v.onerror = () => { res({ w: 0, h: 0 }); URL.revokeObjectURL(u); }; v.src = u; });
   const toJpeg = (cv, q) => new Promise((res) => cv.toBlob((b) => res(b), "image/jpeg", q));
   // Encaixa a arte num formato aceito pelo Instagram (4:5 a 1,91:1). Se a proporção ficar fora, usa canvas 1080×1350 com fundo desfocado da própria arte (nunca corta).
-  function fitCanvas(img) {
+  function fitCanvas(img, fmt) {
     const w = img.naturalWidth, h = img.naturalHeight, r = w / h;
-    const pad = r < 0.8 || r > 1.91;
+    const story = fmt === "Stories";
+    const pad = story ? (r < 0.5 || r > 0.62) : (r < 0.8 || r > 1.91);
     let cw = w, ch = h;
-    if (pad) { cw = 1080; ch = 1350; } else { const sc = Math.min(1, 2160 / Math.max(w, h)); cw = Math.round(w * sc); ch = Math.round(h * sc); }
+    if (pad) { cw = 1080; ch = story ? 1920 : 1350; } else { const sc = Math.min(1, 2160 / Math.max(w, h)); cw = Math.round(w * sc); ch = Math.round(h * sc); }
     const canvas = document.createElement("canvas"); canvas.width = cw; canvas.height = ch;
     const g = canvas.getContext("2d");
     g.fillStyle = "#ffffff"; g.fillRect(0, 0, cw, ch);
@@ -642,7 +686,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     } else g.drawImage(img, 0, 0, cw, ch);
     return canvas;
   }
-  async function prepareMedia(f, pid, idx) {
+  async function prepareMedia(f, pid, idx, fmt) {
     if (!assets) throw new Error("O Firebase Storage ainda não está ativado.");
     const base = "posts/" + pid + "/" + Date.now() + "-" + idx + "-";
     const isVid = /^video\//.test(f.type) || /\.(mp4|mov)$/i.test(f.name);
@@ -654,7 +698,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     }
     if (!/^image\//.test(f.type) && !/\.(png|jpe?g|webp|gif)$/i.test(f.name)) throw new Error("Envie imagem (JPG ou PNG) ou vídeo (MP4).");
     const img = await loadImage(f);
-    let cv = fitCanvas(img);
+    let cv = fitCanvas(img, fmt);
     let blob = await toJpeg(cv, 0.95);
     for (let q = 0.9; blob.size > 8 * MB && q >= 0.6; q -= 0.05) blob = await toJpeg(cv, q);
     while (blob.size > 8 * MB && cv.width > 600) {
@@ -665,14 +709,42 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     await assets.ref(path).put(blob, { contentType: "image/jpeg" });
     return { url: await assets.ref(path).getDownloadURL(), path, type: "image", w: cv.width, h: cv.height, size: blob.size };
   }
+  // Perfis marcados no post. O primeiro usa a legenda e a mídia principais; os outros podem ter as suas (vazio = usa a principal)
+  function chosenDest(cid) {
+    const profs = profilesOf(cid), on = profs.filter((pf) => (S.pm.dest[pf.igId] || {}).on);
+    return on.map((pf, i) => { const d = S.pm.dest[pf.igId] || {}; const capEl = $("#dcap-" + pf.igId);
+      return { igId: pf.igId, handle: pf.handle, nome: pf.nome, caption: i === 0 ? "" : (capEl ? capEl.value.trim() : d.caption || ""), media: i === 0 ? [] : (d.media || []) }; });
+  }
+  function drawDest() {
+    const el = $("#dest-slot"); if (!el || !S.pm) return;
+    const cid = curVal("clientId") || S.pm.p.clientId, profs = profilesOf(cid);
+    if (!profs.length) { el.innerHTML = '<p class="note">Este cliente ainda não tem o perfil do Instagram cadastrado. Preencha em Clientes → Editar.</p>'; drawPreview(); return; }
+    if (!profs.some((pf) => (S.pm.dest[pf.igId] || {}).on)) S.pm.dest[profs[0].igId] = Object.assign(S.pm.dest[profs[0].igId] || { caption: "", media: [] }, { on: true });
+    const on = profs.filter((pf) => (S.pm.dest[pf.igId] || {}).on);
+    el.innerHTML = '<div class="dests">' + profs.map((pf) => '<label class="dchip"><input type="checkbox" data-dest="' + pf.igId + '"' + ((S.pm.dest[pf.igId] || {}).on ? " checked" : "") + "> " + esc(pf.nome || pf.handle) + ' <span class="muted">@' + esc(pf.handle) + "</span></label>").join("") + "</div>" +
+      (on.length > 1 ? '<p class="note">A legenda e a mídia principais vão para @' + esc(on[0].handle) + ". Para os outros perfis, preencha só o que muda (ex.: a arte com a outra logo). Vazio usa o principal.</p>" + on.slice(1).map((pf) => { const d = S.pm.dest[pf.igId];
+        return '<div class="destbox"><div class="k">@' + esc(pf.handle) + '</div><textarea id="dcap-' + pf.igId + '" placeholder="Legenda para @' + esc(pf.handle) + ' (vazio = usa a principal)">' + esc(d.caption || "") + "</textarea>" +
+          '<div class="mgrid">' + (d.media || []).map((m, i) => '<figure class="mthumb">' + (m.type === "video" ? '<video src="' + esc(m.url) + '" muted></video>' : '<img src="' + esc(m.url) + '" alt="">') + '<div class="mctl"><button type="button" data-ddel="' + pf.igId + ":" + i + '" aria-label="Remover">×</button></div></figure>').join("") +
+          ((d.media || []).length < mediaMax(curFmt()) && assets ? '<label class="madd">+ Mídia própria<input type="file" data-dfile="' + pf.igId + '" accept="image/*,video/mp4,video/quicktime"' + (mediaMax(curFmt()) > 1 ? " multiple" : "") + "></label>" : "") + "</div></div>"; }).join("") : "");
+    drawPreview();
+  }
+  async function addDestMedia(input) {
+    const ig = input.dataset.dfile, d = S.pm.dest[ig], files = [...input.files]; input.value = "";
+    for (const f of files) { if (d.media.length >= mediaMax(curFmt())) break; try { d.media.push(await prepareMedia(f, S.pm.pid, "d" + d.media.length, curFmt())); } catch (e) { setErr("Não consegui enviar " + f.name + ". " + (e && e.message ? e.message : "")); } }
+    drawDest();
+  }
   function drawPreview() {
     const el = $("#ig-slot"); if (!el || !S.pm) return;
-    el.innerHTML = igPreview({ format: curFmt(), caption: curVal("caption"), title: curVal("title") }, S.pm.media, curVal("clientId") || S.pm.p.clientId);
+    const cid = curVal("clientId") || S.pm.p.clientId, profs = profilesOf(cid), on = profs.filter((pf) => (S.pm.dest[pf.igId] || {}).on);
+    const base = { format: curFmt(), caption: curVal("caption"), title: curVal("title") };
+    if (on.length <= 1) { el.innerHTML = igPreview(base, S.pm.media, cid, on[0] && on[0].handle); return; }
+    el.innerHTML = '<div class="igmulti">' + on.map((pf, i) => { const d = S.pm.dest[pf.igId] || {}; const capEl = $("#dcap-" + pf.igId); const cap = i === 0 ? base.caption : ((capEl ? capEl.value.trim() : d.caption) || base.caption);
+      return igPreview(Object.assign({}, base, { caption: cap }), i === 0 || !(d.media || []).length ? S.pm.media : d.media, cid, pf.handle); }).join("") + "</div>";
   }
   function drawMedia() {
     const el = $("#media-slot"); if (!el || !S.pm) return;
     const fmt = curFmt(), max = mediaMax(fmt);
-    const need = isVidFmt(fmt) ? "1 vídeo (Reels, MP4 ou MOV)" : fmt === "Carrossel" ? "de 2 a 10 imagens, na ordem do carrossel" : "1 imagem";
+    const need = isVidFmt(fmt) ? "1 vídeo (Reels, MP4 ou MOV)" : fmt === "Stories" ? "1 imagem ou vídeo vertical (1080×1920). Figurinhas, links e música não vão pela API: esses ficam para publicar à mão" : fmt === "Carrossel" ? "de 2 a 10 imagens, na ordem do carrossel" : "1 imagem";
     el.innerHTML = '<p class="note">Enviar: ' + need + ". Imagens são ajustadas sozinhas: PNG vira JPG, arquivo acima de 8 MB é recomprimido e proporção fora do Instagram é encaixada sem cortar." + (assets ? "" : " <b>Envio indisponível</b>: o Firebase Storage ainda não está ativado (veja o LEIA-ME).") + "</p>" +
       '<div class="mgrid">' + S.pm.media.map((m, i) => '<figure class="mthumb">' + (m.type === "video" ? '<video src="' + esc(m.url) + '" muted></video>' : '<img src="' + esc(m.url) + '" alt="">') + '<span class="mi">' + (i + 1) + "</span>" + (m.compress ? '<span class="mflag">será comprimido pelo robô</span>' : "") +
         '<div class="mctl"><button type="button" data-mv="-1" data-mi="' + i + '" aria-label="Mover para antes">‹</button><button type="button" data-mdel="' + i + '" aria-label="Remover">×</button><button type="button" data-mv="1" data-mi="' + i + '" aria-label="Mover para depois">›</button></div></figure>').join("") +
@@ -686,25 +758,29 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     S.uploading = true; drawMedia();
     for (const f of files) {
       if (S.pm.media.length >= max) { setErr("Esse formato aceita no máximo " + max + (max === 1 ? " arquivo." : " arquivos.")); break; }
-      try { S.pm.media.push(await prepareMedia(f, S.pm.pid, S.pm.media.length)); }
+      try { S.pm.media.push(await prepareMedia(f, S.pm.pid, S.pm.media.length, curFmt())); }
       catch (e) { setErr("Não consegui enviar " + f.name + ". " + (e && e.message ? e.message : "Tente de novo.")); }
     }
     S.uploading = false; drawMedia();
   }
   function mountMedia() {
     const f = $("#dform");
-    f.oninput = () => drawPreview();
+    f.oninput = (ev) => { const t = ev.target; if (t.id && t.id.startsWith("dcap-") && S.pm.dest[t.id.slice(5)]) S.pm.dest[t.id.slice(5)].caption = t.value; drawPreview(); };
     f.onchange = (ev) => {
-      if (ev.target.id === "f-format") drawMedia();
-      else if (ev.target.id === "f-clientId") drawPreview();
+      if (ev.target.id === "f-format") { drawMedia(); drawDest(); }
+      else if (ev.target.id === "f-clientId") { S.pm.dest = {}; drawDest(); }
       else if (ev.target.id === "media-file") addMedia(ev.target);
+      else if (ev.target.dataset && ev.target.dataset.dest) { const k = ev.target.dataset.dest; S.pm.dest[k] = Object.assign(S.pm.dest[k] || { caption: "", media: [] }, { on: ev.target.checked }); drawDest(); }
+      else if (ev.target.dataset && ev.target.dataset.dfile) addDestMedia(ev.target);
     };
     f.onclick = (ev) => {
+      const dd = ev.target.closest("[data-ddel]");
+      if (dd) { const [ig, i] = dd.dataset.ddel.split(":"); S.pm.dest[ig].media.splice(Number(i), 1); drawDest(); return; }
       const mv = ev.target.closest("[data-mv]"), md = ev.target.closest("[data-mdel]");
       if (mv) moveMedia(Number(mv.dataset.mi), Number(mv.dataset.mv));
       else if (md) { S.pm.media.splice(Number(md.dataset.mdel), 1); drawMedia(); }
     };
-    drawMedia();
+    drawMedia(); drawDest();
   }
 
   function editClient(c) {
@@ -717,6 +793,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       { id: "team", label: "Equipe e contatos do cliente", type: "textarea" },
       { id: "instagram", label: "Instagram", ph: "@perfil" },
       { id: "igId", label: "ID da conta do Instagram (Meta, só números: para o robô publicar)", ph: "17841…" },
+      { id: "perfis", label: "Perfis do Instagram para publicar (um por linha: Nome | @usuario | ID). Use quando o cliente tem mais de um perfil", type: "textarea", ph: "Solar Tintas | @solartintasluziania | 17841408578753419\nMaxx Atacadista | @maxxatacadistaa | 17841475471070293" },
       { id: "drive", label: "Pasta do Drive do cliente", type: "url", ph: "https://drive.google.com/…" },
       { type: "row", fields: [{ id: "drive2", label: "Segunda pasta (opcional)", type: "url", ph: "https://" }, { id: "drive2Label", label: "Nome da segunda pasta", ph: "Ex.: Maxx Atacadista" }] },
       { id: "notes", label: "Contexto do negócio", type: "textarea" },
@@ -800,7 +877,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   // ---------- views ----------
   function postRow(p) {
     return '<li><button type="button" class="row" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="dot"></span><span class="t">' + esc(p.title) +
-      '<div class="s">' + esc(cname(p.clientId)) + " · " + esc(p.format || "") + (p.owner ? " · " + esc(p.owner) : "") + '</div></span><span class="pill">' + (p.date ? dShort(p.date) : "sem data") + "</span></button></li>";
+      '<div class="s">' + esc(cname(p.clientId)) + " · " + esc(fmtLabel(p.format)) + (p.owner ? " · " + esc(p.owner) : "") + '</div></span><span class="pill">' + (p.date ? dShort(p.date) : "sem data") + "</span></button></li>";
   }
   function trStatusPill(s) { const cls = { aberto: "warn", andamento: "acc", cliente: "bad", feito: "ok" }[s] || ""; return '<span class="pill ' + cls + '">' + esc((TR_ST.find((x) => x[0] === s) || [, s])[1]) + "</span>"; }
 
@@ -937,7 +1014,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     const thumb = p.media && p.media[0] && p.media[0].url && !/\.(mp4|mov|webm)(\?|$)/i.test(p.media[0].path || p.media[0].url || "") ? '<img class="qthumb" src="' + esc(p.media[0].url) + '" alt="" loading="lazy">' : "";
     return '<button type="button" class="card qcard" draggable="true" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '">' + thumb +
       '<span class="cl"><span class="dot"></span>' + esc(cname(p.clientId)) + "</span>" +
-      '<span class="ct">' + esc(p.title || "Sem título") + '</span><span class="cm"><span class="pill">' + esc(p.format || "Post") + "</span>" +
+      '<span class="ct">' + esc(p.title || "Sem título") + '</span><span class="cm">' + fmtTag(p.format) +
       (p.date ? "<span>" + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (isOld(p.date) ? '<span class="pill warn">do mês passado</span>' : "") + "</span></button>";
   }
   function vQuadro() {
@@ -999,7 +1076,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
         if (i >= 35 && d.getMonth() !== mo - 1) break;
         const evs = posts.filter((p) => p.date === ds).sort((a, b) => (a.time || "") < (b.time || "") ? -1 : 1);
         cells += '<div class="day' + (d.getMonth() !== mo - 1 ? " out" : "") + (ds === t ? " today" : "") + '"><div class="dn"><b>' + d.getDate() + '</b><button type="button" class="add" data-newdate="' + ds + '" aria-label="Novo conteúdo em ' + dShort(ds) + '">+</button></div>' +
-          evs.map((p) => '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="et">' + (p.time ? esc(p.time) + " · " : "") + esc(p.title) + '</span><span class="es">' + esc(p.format || "") + " · " + esc(STN[stOf(p)] || "") + "</span></button>").join("") + "</div>";
+          evs.map((p) => '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="et">' + (p.time ? esc(p.time) + " · " : "") + esc(p.title) + '</span><span class="es">' + esc(fmtLabel(p.format)) + " · " + esc(STN[stOf(p)] || "") + "</span></button>").join("") + "</div>";
       }
       body = monthNav + '<div class="cal-wrap"><div class="cal">' + cells + "</div></div>";
     } else body = vIdeias();
@@ -1079,7 +1156,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     if (it.t === "post") {
       const p = it.o;
       return '<button type="button" class="card" draggable="true" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="cl"><span class="dot"></span>' + esc(cname(p.clientId)) + " · planejamento</span>" +
-        '<span class="ct">' + esc(p.title) + '</span><span class="cm"><span class="pill">' + esc(p.format || "Post") + "</span>" + (p.date ? "<span>" + dShort(p.date) + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (p.link ? '<span class="pill ok">no Drive</span>' : "") + "</span></button>";
+        '<span class="ct">' + esc(p.title) + '</span><span class="cm">' + fmtTag(p.format) + (p.date ? "<span>" + dShort(p.date) + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (p.link ? '<span class="pill ok">no Drive</span>' : "") + "</span></button>";
     }
     const d = it.o;
     return '<button type="button" class="card" draggable="true" data-dem="' + d.id + '" style="--c:' + esc(d.clientId ? ccolor(d.clientId) : "var(--muted)") + '"><span class="cl"><span class="dot"></span>' + esc(d.clientId ? cname(d.clientId) : "Interno") + " · demanda</span>" +
@@ -1143,7 +1220,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       body = '<div class="grid">' + sec("Tráfego pago de " + esc(c.name), '<div class="toolbar"><button type="button" class="btn primary" data-new="traffic">Nova demanda de tráfego</button></div>' + (tr.length ? '<ul class="list">' + tr.map((x) => '<li><button type="button" class="md-tt" data-traffic="' + x.id + '">' + esc(x.title) + '</button> ' + trStatusPill(x.status) + ' <span class="muted">' + esc(x.kind || "") + (x.due ? " · vence " + dShort(x.due) : "") + "</span></li>").join("") + "</ul>" : '<p class="empty">Nenhuma demanda de tráfego para este cliente.</p>'), "c12") + "</div>";
     } else if (tab === "calendario") {
       const mm = S.pcMonth || thisMonth();
-      const ev = cPosts.filter((p) => p.date).map((p) => ({ date: p.date, html: '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(cid)) + '"><span class="et">' + esc(p.title) + '</span><span class="es">' + esc(p.format || "") + " · " + esc(STN[p.status] || "") + "</span></button>" }))
+      const ev = cPosts.filter((p) => p.date).map((p) => ({ date: p.date, html: '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(cid)) + '"><span class="et">' + esc(p.title) + '</span><span class="es">' + esc(fmtLabel(p.format)) + " · " + esc(STN[p.status] || "") + "</span></button>" }))
         .concat(cDems.filter((d) => d.due).map((d) => ({ date: d.due, html: '<button type="button" class="ev" data-dem="' + d.id + '" style="--c:var(--warn)"><span class="et">' + esc(d.title) + '</span><span class="es">demanda · ' + esc(demStName(d.status)).toLowerCase() + "</span></button>" })));
       body = '<div class="toolbar"><button type="button" class="btn" data-pcm="-1" aria-label="Mês anterior">←</button><h2>' + esc(capLabel(mm)) + '</h2><button type="button" class="btn" data-pcm="1" aria-label="Próximo mês">→</button><span class="sp"></span><div class="legend"><span><i style="background:' + esc(ccolor(cid)) + '"></i>Post do planejamento</span><span><i style="background:var(--warn)"></i>Prazo de demanda</span></div></div>' + calendarGrid(mm, ev);
     } else if (tab === "metricas") {
@@ -1152,7 +1229,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
         const k = (label, val, delta) => '<div class="kpi"><div class="k">' + label + '</div><div class="n">' + val + "</div>" + (delta != null && delta !== "" ? '<div class="d ' + (Number(delta) >= 0 ? "up" : "down") + '">' + (Number(delta) >= 0 ? "+" : "") + num(delta) + " no período</div>" : "") + "</div>";
         met = '<div class="kpis">' + k("Seguidores", num(m.followers), m.followersDelta) + k("Alcance", num(m.reach)) + k("Visualizações", num(m.views)) + k("Interações", num(m.interactions)) + k("Engajamento", m.engagementRate != null ? esc(m.engagementRate) + "%" : "—") + k("Visitas ao perfil", num(m.profileVisits)) + "</div>" +
           (m.byFormat && m.byFormat.length ? '<div class="table-wrap"><table><thead><tr><th>Formato</th><th class="num">Posts</th><th class="num">Alcance médio</th><th class="num">Interações médias</th></tr></thead><tbody>' + m.byFormat.map((f) => "<tr><td>" + esc(f.format) + '</td><td class="num">' + num(f.posts) + '</td><td class="num">' + num(f.avgReach) + '</td><td class="num">' + num(f.avgInteractions) + "</td></tr>").join("") + "</tbody></table></div>" : "") +
-          (m.top && m.top.length ? '<div class="k">Melhores posts do período</div><ul class="list">' + m.top.map((p) => '<li class="row"><span class="pill">' + esc(p.format || "") + '</span><span class="t">' + esc(p.title || "") + '<div class="s">' + (p.date ? dShort(p.date) + " · " : "") + "alcance " + num(p.reach) + " · " + num(p.interactions) + " interações</div></span>" + (p.link ? '<a class="btn ghost" href="' + esc(p.link) + '" target="_blank" rel="noopener">Ver</a>' : "<span></span>") + "</li>").join("") + "</ul>" : "") +
+          (m.top && m.top.length ? '<div class="k">Melhores posts do período</div><ul class="list">' + m.top.map((p) => '<li class="row"><span class="pill">' + esc(fmtLabel(p.format)) + '</span><span class="t">' + esc(p.title || "") + '<div class="s">' + (p.date ? dShort(p.date) + " · " : "") + "alcance " + num(p.reach) + " · " + num(p.interactions) + " interações</div></span>" + (p.link ? '<a class="btn ghost" href="' + esc(p.link) + '" target="_blank" rel="noopener">Ver</a>' : "<span></span>") + "</li>").join("") + "</ul>" : "") +
           (m.insight ? '<p class="note">' + esc(m.insight) + "</p>" : "") +
           '<div class="muted" style="font-size:12px">' + esc(m.period || "") + (m.updatedAt ? " · atualizado em " + new Date(m.updatedAt).toLocaleDateString("pt-BR") : "") + " · fonte: Instagram via Supermetrics</div>";
       } else met = '<p class="empty">Ainda sem métricas deste perfil. Peça ao Claude o arquivo de métricas da ' + esc(c.name) + " e importe pelo botão Importar arquivo, na barra lateral.</p>";
@@ -1192,13 +1269,13 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       body = '<div class="kanban-wrap"><div class="kanban">' + ST.map(([k, l]) => {
         const items = posts.filter((p) => stOf(p) === k);
         return '<section class="col" data-col="' + k + '"><div class="ch"><span>' + esc(l) + '</span><span class="pill">' + items.length + "</span></div>" +
-          items.map((p) => '<button type="button" class="card" draggable="true" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="ct">' + esc(p.title) + '</span><span class="cm"><span class="pill">' + esc(p.format || "") + "</span>" + (p.date ? "<span>" + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (p.link ? '<span class="pill ok">no Drive</span>' : "") + "</span></button>").join("") + "</section>";
+          items.map((p) => '<button type="button" class="card" draggable="true" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="ct">' + esc(p.title) + '</span><span class="cm">' + fmtTag(p.format) + (p.date ? "<span>" + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (p.link ? '<span class="pill ok">no Drive</span>' : "") + "</span></button>").join("") + "</section>";
       }).join("") + "</div></div>";
     } else {
       body = '<section class="panel"><div class="toolbar"><label style="display:inline-flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" data-pselall="1"' + (allSel ? " checked" : "") + '> Selecionar todos</label><span class="sp"></span>' +
         '<span class="muted">' + sel.size + " selecionado" + (sel.size === 1 ? "" : "s") + '</span><select id="bulk-st" aria-label="Nova etapa" class="prio">' + ST.map(([k, l]) => '<option value="' + k + '">' + esc(l) + "</option>").join("") + '</select><button type="button" class="btn primary" data-bulk="1"' + (sel.size ? "" : " disabled") + ">Mover selecionados</button></div>" +
         '<ul class="list">' + (posts.length ? posts.map((p) => '<li class="task' + (postDone(p) ? " done" : "") + '"><input type="checkbox" data-psel="' + p.id + '"' + (sel.has(p.id) ? " checked" : "") + ' aria-label="Selecionar ' + esc(p.title) + '">' +
-          '<div><button type="button" class="tt" data-post="' + p.id + '" style="border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;font-weight:inherit;cursor:pointer">' + esc(p.title) + '</button><div class="tm"><span class="pill">' + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + '</span><span class="pill">' + esc(p.format || "Post") + "</span>" + (p.owner ? "<span>" + esc(p.owner) + "</span>" : "") + (p.caption ? '<span class="pill ok">legenda</span>' : '<span class="pill warn">sem legenda</span>') + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener" class="pill ok" style="text-decoration:none">arquivo no Drive</a>' : "") + "</div></div>" +
+          '<div><button type="button" class="tt" data-post="' + p.id + '" style="border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;font-weight:inherit;cursor:pointer">' + esc(p.title) + '</button><div class="tm"><span class="pill">' + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + '</span>' + fmtTag(p.format) + (p.owner ? "<span>" + esc(p.owner) + "</span>" : "") + (p.caption ? '<span class="pill ok">legenda</span>' : '<span class="pill warn">sem legenda</span>') + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener" class="pill ok" style="text-decoration:none">arquivo no Drive</a>' : "") + "</div></div>" +
           '<div class="ta"><select data-pst="' + p.id + '" aria-label="Etapa de ' + esc(p.title) + '">' + ST.map(([k, l]) => '<option value="' + k + '"' + (stOf(p) === k ? " selected" : "") + ">" + esc(l) + "</option>").join("") + "</select></div></li>").join("") : '<li class="empty">Nenhum post neste planejamento. Clique em Adicionar post.</li>') + "</ul></section>";
     }
     const sendLabel = S.sendConfirm === S.plan ? "Confirmar: enviar " + toSend + " arte" + (toSend === 1 ? "" : "s") + " ao Vitor" : "Enviar para produção";
@@ -1235,7 +1312,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     const posts = S.posts.filter((p) => p.clientId === cid && monthOf(p.date) === m).sort(byDate);
     const wd = (d) => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(d + "T12:00").getDay()];
     $("#printarea").innerHTML = '<header class="pr-head"><img src="' + $(".brand img").src + '" alt="nexo"><div><div class="pr-k">Planejamento de conteúdo</div><h1>' + esc(c.name) + "</h1><div class=\"pr-k\">" + esc(capLabel(m)) + " · " + posts.length + " posts</div></div></header>" +
-      posts.map((p, i) => '<article class="pr-post"><div class="pr-meta"><b>' + (i + 1) + ". " + esc(p.title) + "</b><span>" + wd(p.date) + " " + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + " · " + esc(p.format || "") + "</span></div>" +
+      posts.map((p, i) => '<article class="pr-post"><div class="pr-meta"><b>' + (i + 1) + ". " + esc(p.title) + "</b><span>" + wd(p.date) + " " + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + " · " + esc(fmtLabel(p.format)) + "</span></div>" +
         (p.script ? '<div class="pr-f"><div class="pr-k">Roteiro / texto das telas</div><p>' + esc(p.script) + "</p></div>" : "") +
         (p.caption ? '<div class="pr-f"><div class="pr-k">Legenda</div><p>' + esc(p.caption) + "</p></div>" : "") +
         (p.refs ? '<div class="pr-f"><div class="pr-k">Referências</div><p>' + esc(p.refs) + "</p></div>" : "") +
@@ -1576,7 +1653,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   const MD_BTN = "border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;font-weight:600;cursor:pointer;overflow-wrap:anywhere";
   function mdPostRow(p, note) {
     return '<li class="task"><span class="dot" style="--c:' + esc(ccolor(p.clientId)) + ';margin-top:8px"></span><div><button type="button" class="md-tt" data-post="' + p.id + '">' + esc(p.title || "Sem título") + '</button><div class="tm"><span>' + esc(cname(p.clientId)) + "</span>" +
-      (p.date ? "<span>" + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + "</span>" : "") + "<span>" + esc(p.format || "Post") + "</span>" + (note ? '<span class="pill warn">' + esc(note) + "</span>" : "") + "</div></div>" +
+      (p.date ? "<span>" + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + "</span>" : "") + fmtTag(p.format) + (note ? '<span class="pill warn">' + esc(note) + "</span>" : "") + "</div></div>" +
       '<div class="ta"><select data-pst="' + p.id + '" aria-label="Etapa de ' + esc(p.title || "") + '">' + ST.map(([k, l]) => '<option value="' + k + '"' + (stOf(p) === k ? " selected" : "") + ">" + esc(l) + "</option>").join("") + "</select></div></li>";
   }
   function mdDemRow(d) {
