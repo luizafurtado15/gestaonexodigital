@@ -232,6 +232,7 @@ label.btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .ft-video { background: var(--soft); color: var(--muted); }
 :root[data-theme="dark"] .ft-car { background: #2a2245; color: #c6b5ff; } :root[data-theme="dark"] .ft-reels { background: #3a1a24; color: #ff9ab4; } :root[data-theme="dark"] .ft-stories { background: #33270f; color: #f3c46b; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ft-car { background: #2a2245; color: #c6b5ff; } :root:not([data-theme="light"]) .ft-reels { background: #3a1a24; color: #ff9ab4; } :root:not([data-theme="light"]) .ft-stories { background: #33270f; color: #f3c46b; } }
+.pubnow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; }
 .dests { display: flex; flex-wrap: wrap; gap: 8px; }
 .dchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 13px; cursor: pointer; background: var(--surface); }
 .dchip input { accent-color: var(--accent); }
@@ -608,12 +609,13 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
 
   function editPost(p, preset) {
     p = p || Object.assign({ status: "pauta", format: "Post", owner: "Luiza", clientId: S.filter !== "all" ? S.filter : (S.clients[0] || {}).id }, preset || {});
-    const pid = p.id || uid("p"); S.pm = { pid, p, media: (p.media || []).slice(), dest: {} };
+    const pid = p.id || uid("p"); S.pm = { pid, p, media: (p.media || []).slice(), dest: {}, now: false, nowAsk: false };
     (p.destinos || []).forEach((d, i) => { S.pm.dest[d.igId] = { on: true, caption: d.caption || "", media: (d.media || []).slice() }; });
     openDrawer(p.id ? "Conteúdo" : "Novo conteúdo", [
       { id: "title", label: "Título / pauta", required: true, ph: "Ex.: 3 erros ao pedir o auxílio-acidente" },
       { type: "row", fields: [{ id: "clientId", label: "Cliente", type: "select", options: clientOpts() }, { id: "format", label: "Formato", type: "select", options: FORMATS }] },
       { type: "html", html: '<div class="field"><label>Publicar em</label><div id="dest-slot"></div></div>' },
+      { type: "html", html: '<div class="pubnow"><button type="button" class="btn" id="pub-now">Publicar agora</button><span class="muted">Para urgências: sai em até 2 minutos, sem esperar o horário.</span></div>' },
       { type: "row", fields: [{ id: "date", label: "Data de postagem", type: "date" }, { id: "time", label: "Horário", type: "time" }] },
       { type: "row", fields: [{ id: "status", label: "Etapa", type: "select", options: ST }, { id: "owner", label: "Responsável", type: "select", options: PEOPLE }] },
       { id: "caption", label: "Legenda", type: "textarea", ph: "Texto que vai no post" },
@@ -626,9 +628,11 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       const data = Object.assign({}, p, v); delete data.id;
       data.media = S.pm.media;
       data.destinos = chosenDest(data.clientId);
+      if (S.pm.now) { const d = new Date(); Object.assign(data, { status: "agendado", publicarAgora: true, date: iso(d), time: pad(d.getHours()) + ":" + pad(d.getMinutes()) }); }
+      else delete data.publicarAgora;
       if (data.status === "agendado") data.robo = null; // reprogramar zera o estado do robô
       if (!p.id) data.created = new Date().toISOString();
-      if (data.status === "agendado" && !gateSchedule(Object.assign({ id: pid }, data))) return false;
+      if (data.status === "agendado" && !gateSchedule(Object.assign({ id: pid }, data))) { S.pm.now = false; return false; }
       const id = pid; const ok = await save("posts", id, data);
       if (ok && data.status === "trafego") setTimeout(() => ensureTraffic(id), 800);
       return ok;
@@ -777,6 +781,11 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       else if (ev.target.dataset && ev.target.dataset.dfile) addDestMedia(ev.target);
     };
     f.onclick = (ev) => {
+      if (ev.target.id === "pub-now") {
+        const dest = chosenDest(curVal("clientId") || S.pm.p.clientId).map((d) => "@" + d.handle).join(" e ");
+        if (!S.pm.nowAsk) { S.pm.nowAsk = true; ev.target.textContent = "Confirmar: publicar agora" + (dest ? " em " + dest : ""); ev.target.classList.add("primary"); return; }
+        S.pm.now = true; $("#dform").requestSubmit(); return;
+      }
       const dd = ev.target.closest("[data-ddel]");
       if (dd) { const [ig, i] = dd.dataset.ddel.split(":"); S.pm.dest[ig].media.splice(Number(i), 1); drawDest(); return; }
       const mv = ev.target.closest("[data-mv]"), md = ev.target.closest("[data-mdel]");
