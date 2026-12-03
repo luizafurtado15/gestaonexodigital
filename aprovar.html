@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Aprovação de conteúdo · Nexo Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+  :root {
+    --bg: #f2f5f7; --surface: #ffffff; --ink: #142838; --muted: #5f6f7c; --line: #dfe6eb; --soft: #ebf1f4;
+    --navy: #1a3a51; --teal: #00897b; --teal-soft: #dff3f0; --ok: #1d8a5b; --ok-soft: #e3f3eb;
+    --warn: #9a5f08; --warn-soft: #fbf0dc; --brand: #1a3a51;
+    --display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    --body: "Manrope", "Helvetica Neue", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1620; --surface: #12212d; --ink: #e8f0f4; --muted: #9bb0bf; --line: #1f3443; --soft: #172a38;
+      --navy: #1a3a51; --teal: #2fd1bd; --teal-soft: #0f302d; --ok: #5cc794; --ok-soft: #13291f;
+      --warn: #e5ad52; --warn-soft: #2d2412; --brand: #93abbb;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1620; --surface: #12212d; --ink: #e8f0f4; --muted: #9bb0bf; --line: #1f3443; --soft: #172a38;
+    --navy: #1a3a51; --teal: #2fd1bd; --teal-soft: #0f302d; --ok: #5cc794; --ok-soft: #13291f;
+    --warn: #e5ad52; --warn-soft: #2d2412; --brand: #93abbb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px 40px; }
+  header.top { position: sticky; top: 0; z-index: 5; background: var(--navy); color: #eef4f7; }
+  header.top .in { max-width: 560px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .cdot { width: 14px; height: 14px; border-radius: 99px; background: var(--c, #00b3a1); flex: 0 0 auto; box-shadow: 0 0 0 3px rgba(255,255,255,.15); }
+  header.top .nm { font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 1.2; }
+  header.top .sub { font-size: 12px; color: #b9cad5; }
+  header.top .pg { margin-left: auto; font-size: 12px; color: #b9cad5; white-space: nowrap; }
+  .prog { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; margin: 14px 0 6px; }
+  .prog > i { display: block; height: 100%; width: var(--p, 0%); background: var(--c, var(--teal)); border-radius: 99px; transition: width .3s ease; }
+  .progtxt { font-size: 13px; color: var(--muted); }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.2; letter-spacing: -0.01em; margin: 0; }
+  h1 { font-size: 26px; font-weight: 800; margin-top: 22px; }
+  h2 { font-size: 20px; font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; }
+  .lede { color: var(--muted); margin: 10px 0 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 14px; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--soft); color: var(--muted); margin-right: 6px; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); }
+  .chip.c { background: var(--teal-soft); color: var(--teal); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+  .meta .when { color: var(--muted); font-size: 14px; }
+  /* carrossel */
+  .media { position: relative; margin: 14px -16px 0; background: #0a0f14; }
+  .slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .slides::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 4 / 5; display: flex; align-items: center; justify-content: center; background: #0a0f14; }
+  .slide img, .slide video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+  .dots i { width: 7px; height: 7px; border-radius: 99px; background: rgba(255,255,255,.45); transition: background .2s; }
+  .dots i.on { background: #fff; }
+  .count { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; padding: 3px 9px; border-radius: 99px; }
+  .nomedia { margin: 14px 0 0; border: 2px dashed var(--line); border-radius: 14px; padding: 22px 16px; text-align: center; color: var(--muted); }
+  .title { margin-top: 14px; }
+  .caption { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; margin: 10px 0 0; color: var(--ink); }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--teal); padding: 6px 0; }
+  .script { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+  /* decisões */
+  .actions { display: grid; gap: 10px; margin-top: 18px; }
+  .btn { appearance: none; border: 0; border-radius: 14px; font: inherit; font-weight: 700; font-size: 17px; min-height: 56px; padding: 12px 18px; cursor: pointer; width: 100%; }
+  .btn.ok { background: var(--c, var(--teal)); color: #fff; }
+  .btn.line { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+  .btn.ghost { background: transparent; color: var(--muted); min-height: 44px; font-size: 15px; font-weight: 600; }
+  .btn.sm { min-height: 44px; font-size: 15px; width: auto; padding: 8px 14px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn:focus-visible, .nav button:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .answered { display: flex; align-items: center; gap: 10px; border-radius: 14px; padding: 12px 14px; margin-top: 18px; font-weight: 600; }
+  .answered.ok { background: var(--ok-soft); color: var(--ok); }
+  .answered.ajuste { background: var(--warn-soft); color: var(--warn); }
+  .answered small { display: block; font-weight: 500; color: var(--muted); }
+  .fb { margin-top: 12px; }
+  textarea, input[type="text"] { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; min-height: 52px; }
+  textarea { min-height: 120px; resize: vertical; }
+  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 18px; }
+  .nav .btn { width: auto; }
+  .list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+  .list li { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .list .t { font-weight: 600; overflow-wrap: anywhere; }
+  .list .s { font-size: 13px; color: var(--muted); }
+  .hero { text-align: left; padding-top: 24px; }
+  .hero .big { font-family: var(--display); font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--c, var(--teal)); }
+  .hero p { margin: 12px 0 0; color: var(--ink); }
+  .msg { color: var(--bad, #c43d2c); font-size: 14px; margin-top: 10px; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+  .hidden { display: none !important; }
+  @media (min-width: 640px) {
+    .wrap { padding-top: 0; }
+    .slide { aspect-ratio: 4 / 5; }
+  }
+  @media (max-width: 380px) { h1 { font-size: 23px; } }
+</style>
+</head>
+<body style="background: var(--bg)">
+<header class="top" id="top" hidden>
+  <div class="in">
+    <span class="cdot" id="cdot"></span>
+    <div style="min-width:0">
+      <div class="nm" id="hnm">Planejamento</div>
+      <div class="sub" id="hsub">Nexo Digital</div>
+    </div>
+    <div class="pg" id="hpg"></div>
+  </div>
+</header>
+<main class="wrap" id="app">
+  <p class="lede" id="loading">Carregando o planejamento…</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  // Mesma configuração pública do Firebase usada pela central (projeto nexo-centrall).
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBZNDr0P43wcOIO38kPSbATGGim0MqdKJY",
+    authDomain: "nexo-centrall.firebaseapp.com",
+    projectId: "nexo-centrall",
+    storageBucket: "nexo-centrall.firebasestorage.app",
+    messagingSenderId: "1067529958129",
+    appId: "1:1067529958129:web:47cbd503816b525dd0af50"
+  };
+  var DEFAULT_COLOR = "#00b3a1";
+  var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  var FMT = { Post: "Feed", Carrossel: "Carrossel", Reels: "Reels", Stories: "Stories", "Vídeo": "Vídeo", Layout: "Layout", "impresso": "Impresso" };
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function safeColor(c) { return /^#[0-9a-f]{6}$/i.test(c || "") ? c : DEFAULT_COLOR; }
+  function fmtData(iso) { if (!iso) return ""; var p = String(iso).split("-"); return p.length === 3 ? p[2] + "/" + p[1] : iso; }
+  function monthLabel(m) { var p = String(m || "").split("-"); return p.length === 2 && MESES[Number(p[1]) - 1] ? MESES[Number(p[1]) - 1] + " de " + p[0] : ""; }
+  function firstName(n) { return String(n || "").trim().split(/\s+/)[0] || ""; }
+  function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  var params = new URLSearchParams(location.search);
+  var PID = (params.get("p") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  var S = { portal: null, posts: [], resp: {}, i: 0, screen: "welcome", nome: "", ajusteAberto: false, busy: false, err: "" };
+  var db = null;
+
+  function setTheme() { /* usa o tema do aparelho; sem botão */ }
+
+  function setHeader(c, sub, pg) {
+    var t = $("#top"); t.hidden = false;
+    document.documentElement.style.setProperty("--c", safeColor(c.cor));
+    $("#cdot").style.background = safeColor(c.cor);
+    $("#hnm").textContent = c.nome || "Planejamento";
+    $("#hsub").textContent = sub || "Nexo Digital";
+    $("#hpg").textContent = pg || "";
+  }
+  function counts() {
+    var ok = 0, aj = 0;
+    S.posts.forEach(function (p) { var r = S.resp[p.id]; if (r && r.decisao === "aprovado") ok++; else if (r && r.decisao === "ajuste") aj++; });
+    return { total: S.posts.length, ok: ok, aj: aj, feitos: ok + aj, faltam: S.posts.length - ok - aj };
+  }
+  function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
+  function progressHtml() {
+    var k = counts();
+    return '<div class="prog" style="--p:' + pct(k.feitos, k.total) + '%"><i></i></div><div class="progtxt">' + k.feitos + " de " + k.total + " revisados" + (k.aj ? " · " + k.aj + " com ajuste pedido" : "") + "</div>";
+  }
+
+  function render() {
+    var app = $("#app");
+    if (S.err) { app.innerHTML = '<h1>Não consegui abrir</h1><p class="lede">' + esc(S.err) + "</p>"; return; }
+    var c = S.portal.cliente || {};
+    if (S.screen === "welcome") return renderWelcome(c);
+    if (S.screen === "post") return renderPost(c);
+    if (S.screen === "end") return renderEnd(c);
+    if (S.screen === "done") return renderDone(c);
+  }
+
+  function renderWelcome(c) {
+    var k = counts();
+    setHeader(c, "Planejamento de " + monthLabel(S.portal.mes), k.total ? k.feitos + "/" + k.total : "");
+    var jaRevisou = k.feitos > 0;
+    $("#app").innerHTML =
+      '<section class="hero"><div class="big">' + esc(c.nome || "Nexo Digital") + '</div>' +
+      "<h1>Planejamento de " + esc(monthLabel(S.portal.mes)) + (c.responsavel ? ' · <span style="color:var(--c)">' + esc(c.responsavel) + "</span>" : "") + "</h1>" +
+      '<p>Você vai revisar ' + k.total + " post" + (k.total === 1 ? "" : "s") + ", um por vez, como no Instagram. Em cada um, aprove ou peça um ajuste.</p>" +
+      '<p class="lede">Leva uns 10 minutos. Você pode parar quando quiser e voltar pelo mesmo link.</p></section>' +
+      '<div class="card"><label for="nome">Seu nome</label><input type="text" id="nome" autocomplete="name" placeholder="Como devemos te chamar?" value="' + esc(S.nome) + '">' +
+      (jaRevisou ? '<p class="lede" style="margin-top:10px">Você já revisou ' + k.feitos + " deste planejamento. Pode continuar de onde parou.</p>" : "") + "</div>" +
+      '<div class="actions"><button type="button" class="btn ok" id="comecar">' + (jaRevisou ? "Continuar" : "Começar") + "</button></div>" +
+      '<p class="foot">Nexo Digital · Não precisa de login</p>';
+    $("#comecar").onclick = function () {
+      S.nome = $("#nome").value.trim().slice(0, 80);
+      lsSet("nexo-aprov-nome-" + PID, S.nome);
+      S.i = firstOpenIndex();
+      S.screen = "post"; S.ajusteAberto = false; render(); window.scrollTo(0, 0);
+    };
+  }
+  function firstOpenIndex() {
+    for (var i = 0; i < S.posts.length; i++) if (!S.resp[S.posts[i].id]) return i;
+    return 0;
+  }
+
+  function mediaHtml(p) {
+    var m = p.midias || [];
+    if (!m.length) {
+      return '<div class="nomedia"><b>' + esc(FMT[p.formato] || p.formato || "Post") + "</b><br>Sem arte anexada ainda. Você pode revisar o texto e a proposta.</div>";
+    }
+    var slides = m.map(function (x, n) {
+      var el = x.type === "video"
+        ? '<video src="' + esc(x.url) + '" controls playsinline preload="metadata" aria-label="Vídeo ' + (n + 1) + '"></video>'
+        : '<img src="' + esc(x.url) + '" alt="' + esc((p.titulo || "Post") + " · imagem " + (n + 1)) + '" loading="lazy">';
+      return '<div class="slide">' + el + "</div>";
+    }).join("");
+    var dots = m.length > 1 ? '<div class="dots" aria-hidden="true">' + m.map(function (_, n) { return "<i" + (n === 0 ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" : "";
+    var cnt = m.length > 1 ? '<span class="count">1/' + m.length + "</span>" : "";
+    return '<div class="media"><div class="slides" id="slides">' + slides + "</div>" + dots + cnt + "</div>";
+  }
+
+  function renderPost(c) {
+    var n = S.posts.length;
+    if (!n) { S.screen = "end"; return render(); }
+    if (S.i < 0) S.i = 0;
+    if (S.i >= n) { S.screen = "end"; return render(); }
+    var p = S.posts[S.i], r = S.resp[p.id];
+    setHeader(c, "Planejamento de " + monthLabel(S.portal.mes), (S.i + 1) + "/" + n);
+    var when = [fmtData(p.data), p.hora].filter(Boolean).join(" · ");
+    var answered = r
+      ? '<div class="answered ' + (r.decisao === "aprovado" ? "ok" : "ajuste") + '">' + (r.decisao === "aprovado" ? "✓ Você aprovou este post" : "✎ Você pediu um ajuste") + (r.comentario ? '<small>“' + esc(r.comentario) + "”</small>" : "") + "</div>"
+      : "";
+    var ajusteBox = S.ajusteAberto
+      ? '<div class="card fb"><label for="coment">O que você gostaria de mudar?</label><textarea id="coment" maxlength="1000" placeholder="Ex.: trocar a foto, encurtar o texto, mudar a data…">' + esc(r && r.decisao === "ajuste" ? r.comentario : "") + '</textarea><div class="actions"><button type="button" class="btn ok" id="enviaAj">Enviar pedido de ajuste</button><button type="button" class="btn ghost" id="cancelAj">Cancelar</button></div></div>'
+      : "";
+    var actions = S.ajusteAberto ? "" :
+      '<div class="actions"><button type="button" class="btn ok" id="aprova">' + (r && r.decisao === "aprovado" ? "✓ Aprovado · tocar para confirmar de novo" : "Aprovar") + '</button><button type="button" class="btn line" id="pedeAj">' + (r && r.decisao === "ajuste" ? "Editar pedido de ajuste" : "Pedir ajuste") + "</button></div>";
+    var isLast = S.i === n - 1;
+    $("#app").innerHTML =
+      '<div class="prog" style="--p:' + pct(counts().feitos, n) + '%"><i></i></div><div class="progtxt">' + counts().feitos + " de " + n + " revisados</div>" +
+      '<article class="card" style="margin-top:12px;padding:16px 16px 18px">' +
+        '<div class="meta"><span class="chip c">' + esc(FMT[p.formato] || p.formato || "Post") + "</span>" + (when ? '<span class="when">' + esc(when) + "</span>" : "") + "</div>" +
+        mediaHtml(p) +
+        '<h2 class="title">' + esc(p.titulo || "Sem título") + "</h2>" +
+        (p.legenda ? '<p class="caption">' + esc(p.legenda) + "</p>" : '<p class="lede" style="margin-top:8px">Sem legenda ainda.</p>') +
+        (p.roteiro ? '<details><summary>Ver roteiro</summary><p class="script">' + esc(p.roteiro) + "</p></details>" : "") +
+        answered + ajusteBox + actions +
+      "</article>" +
+      '<nav class="nav"><button type="button" class="btn ghost" id="ant"' + (S.i === 0 ? " disabled" : "") + '>← Anterior</button>' +
+      '<button type="button" class="btn ghost" id="prox">' + (isLast ? "Ver resumo →" : "Próximo →") + "</button></nav>";
+    if (S.ajusteAberto) $("#coment").focus();
+    var ev = function (id, fn) { var el = $("#" + id); if (el) el.onclick = fn; };
+    ev("aprova", function () { decide(p, "aprovado", ""); });
+    ev("pedeAj", function () { S.ajusteAberto = true; render(); });
+    ev("cancelAj", function () { S.ajusteAberto = false; render(); });
+    ev("enviaAj", function () {
+      var txt = $("#coment").value.trim();
+      if (!txt) { $("#coment").focus(); return; }
+      decide(p, "ajuste", txt);
+    });
+    ev("ant", function () { S.ajusteAberto = false; S.i--; render(); window.scrollTo(0, 0); });
+    ev("prox", function () { S.ajusteAberto = false; if (isLast) { S.screen = "end"; } else { S.i++; } render(); window.scrollTo(0, 0); });
+    var sl = $("#slides");
+    if (sl) sl.addEventListener("scroll", function () {
+      var idx = Math.round(sl.scrollLeft / sl.clientWidth);
+      var dots = document.querySelectorAll(".dots i"), cnt = document.querySelector(".count");
+      dots.forEach(function (d, k) { d.classList.toggle("on", k === idx); });
+      if (cnt) cnt.textContent = (idx + 1) + "/" + (p.midias || []).length;
+    }, { passive: true });
+  }
+
+  async function decide(p, decisao, comentario) {
+    if (S.busy) return;
+    S.busy = true;
+    var dados = { decisao: decisao, comentario: comentario.slice(0, 1000), nome: (S.nome || "").slice(0, 80), em: new Date().toISOString() };
+    try {
+      await db.collection("portal").doc(PID).collection("respostas").doc(p.id).set(dados);
+      S.resp[p.id] = dados;
+      S.ajusteAberto = false;
+      // avança para o próximo post ainda não revisado
+      var next = -1;
+      for (var k = S.i + 1; k < S.posts.length; k++) if (!S.resp[S.posts[k].id]) { next = k; break; }
+      if (next >= 0) S.i = next;
+      else S.screen = "end";
+      S.busy = false; render(); window.scrollTo(0, 0);
+    } catch (e) {
+      S.busy = false;
+      toast("Não consegui salvar sua resposta. Confira a internet e toque de novo.");
+    }
+  }
+  function toast(t) {
+    var m = $("#toast"); if (!m) { m = document.createElement("div"); m.id = "toast"; m.setAttribute("role", "status"); m.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;max-width:528px;margin:0 auto;background:#1a3a51;color:#fff;padding:12px 14px;border-radius:12px;font-weight:600;z-index:9;"; document.body.appendChild(m); }
+    m.textContent = t; m.hidden = false; clearTimeout(m._t); m._t = setTimeout(function () { m.hidden = true; }, 3800);
+  }
+
+  function renderEnd(c) {
+    var k = counts();
+    setHeader(c, "Planejamento de " + monthLabel(S.portal.mes), k.feitos + "/" + k.total);
+    var rows = S.posts.map(function (p, idx) {
+      var r = S.resp[p.id];
+      var chip = r ? (r.decisao === "aprovado" ? '<span class="chip ok">Aprovado</span>' : '<span class="chip warn">Ajuste</span>') : '<span class="chip">Pendente</span>';
+      return '<li><div><div class="t">' + esc(p.titulo || "Sem título") + '</div><div class="s">' + esc([fmtData(p.data), p.hora].filter(Boolean).join(" · ")) + (r && r.comentario ? " · “" + esc(r.comentario) + "”" : "") + '</div></div><button type="button" class="btn ghost sm" data-ir="' + idx + '" aria-label="Abrir ' + esc(p.titulo || "post") + '">' + chip + "</button></li>";
+    }).join("");
+    $("#app").innerHTML =
+      '<h1>Resumo</h1><p class="lede">' + k.feitos + " de " + k.total + " revisados" + (k.aj ? " · " + k.aj + " ajuste" + (k.aj === 1 ? "" : "s") + " pedido" + (k.aj === 1 ? "" : "s") : "") + ".</p>" +
+      progressHtml() +
+      '<ul class="list">' + rows + "</ul>" +
+      '<div class="actions">' +
+        (k.faltam ? '<button type="button" class="btn ok" id="tudo">Aprovar todos os que faltam (' + k.faltam + ")</button>" : "") +
+        '<button type="button" class="btn line" id="enviar">' + (k.faltam ? "Enviar com os que faltam pendentes" : "Concluir") + "</button>" +
+      "</div>" +
+      '<nav class="nav"><button type="button" class="btn ghost" id="voltar">← Voltar aos posts</button></nav>' +
+      '<p class="foot">Pode voltar a qualquer momento e mudar uma resposta.</p>';
+    $("#voltar").onclick = function () { S.i = firstOpenIndex(); S.screen = "post"; render(); window.scrollTo(0, 0); };
+    var tudo = $("#tudo");
+    if (tudo) tudo.onclick = async function () { await approveAll(); };
+    $("#enviar").onclick = function () { S.screen = "done"; render(); window.scrollTo(0, 0); };
+    document.querySelectorAll("[data-ir]").forEach(function (b) {
+      b.onclick = function () { S.i = Number(b.getAttribute("data-ir")); S.screen = "post"; S.ajusteAberto = false; render(); window.scrollTo(0, 0); };
+    });
+  }
+
+  async function approveAll() {
+    if (S.busy) return;
+    var pend = S.posts.filter(function (p) { return !S.resp[p.id]; });
+    if (!pend.length) return;
+    S.busy = true;
+    var em = new Date().toISOString(), nome = (S.nome || "").slice(0, 80);
+    try {
+      var batch = db.batch();
+      pend.forEach(function (p) {
+        batch.set(db.collection("portal").doc(PID).collection("respostas").doc(p.id), { decisao: "aprovado", comentario: "", nome: nome, em: em });
+      });
+      await batch.commit();
+      pend.forEach(function (p) { S.resp[p.id] = { decisao: "aprovado", comentario: "", nome: nome, em: em }; });
+      S.busy = false;
+      S.screen = "done"; render(); window.scrollTo(0, 0);
+    } catch (e) {
+      S.busy = false;
+      toast("Não consegui aprovar tudo de uma vez. Tente de novo.");
+    }
+  }
+
+  function renderDone(c) {
+    var k = counts();
+    setHeader(c, "Planejamento de " + monthLabel(S.portal.mes), "Pronto");
+    var nome = firstName(S.nome);
+    $("#app").innerHTML =
+      '<section class="hero"><div class="big">Obrigada' + (nome ? ", " + esc(nome) : "") + '!</div>' +
+      "<h1>Recebemos sua revisão</h1>" +
+      "<p>Você aprovou " + k.ok + " de " + k.total + " posts" + (k.aj ? " e pediu " + k.aj + " ajuste" + (k.aj === 1 ? "" : "s") : "") + ".</p>" +
+      (k.aj ? '<p class="lede">Os ajustes já foram enviados para a equipe da Nexo, que vai revisar e avisar quando estiverem prontos.</p>' : '<p class="lede">Não precisa fazer mais nada por aqui. A equipe da Nexo segue com a produção.</p>') +
+      "</section>" +
+      '<div class="actions"><button type="button" class="btn line" id="rever">Rever ou mudar uma resposta</button></div>' +
+      '<p class="foot">Nexo Digital</p>';
+    $("#rever").onclick = function () { S.screen = "end"; render(); window.scrollTo(0, 0); };
+  }
+
+  function showError(msg) { S.err = msg; $("#loading") && ($("#loading").hidden = true); render(); }
+
+  async function boot() {
+    if (!PID) return showError("Este link está incompleto. Peça um novo link à Nexo Digital.");
+    if (!window.firebase) return showError("Não consegui carregar a página agora. Tente de novo em instantes.");
+    try {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.firestore();
+      var snap = await db.collection("portal").doc(PID).get();
+      if (!snap.exists) return showError("Este link não existe mais. Peça um novo link à Nexo Digital.");
+      var d = snap.data() || {};
+      S.portal = d;
+      S.posts = (d.posts || []).slice().sort(function (a, b) { return String(a.data || "").localeCompare(String(b.data || "")) || String(a.hora || "").localeCompare(String(b.hora || "")); });
+      S.nome = lsGet("nexo-aprov-nome-" + PID);
+      var resps = await Promise.all(S.posts.map(function (p) {
+        return db.collection("portal").doc(PID).collection("respostas").doc(p.id).get().then(function (s) { return s.exists ? { id: p.id, d: s.data() } : null; }).catch(function () { return null; });
+      }));
+      resps.forEach(function (r) { if (r) S.resp[r.id] = r.d; });
+      $("#loading").hidden = true;
+      setHeader(d.cliente || {}, "Planejamento de " + monthLabel(d.mes), "");
+      S.screen = "welcome";
+      render();
+    } catch (e) {
+      showError("Não consegui abrir o planejamento agora. Verifique sua internet e atualize a página.");
+    }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
