@@ -302,6 +302,22 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
 .barrow .bt i { display: block; height: 100%; border-radius: 99px; }
 .barrow .bv { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .trend { width: 100%; height: auto; display: block; }
+.flow-list { list-style: none; margin: 0; padding: 0 6px 0 0; max-height: 460px; overflow: auto; }
+.flow { display: grid; grid-template-columns: 86px 40px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.flow .pill { justify-content: center; }
+.flow .fd { color: var(--muted); font-variant-numeric: tabular-nums; }
+.flow .ft { background: none; border: 0; padding: 0; text-align: left; font: inherit; font-weight: 600; color: var(--ink); min-width: 0; cursor: pointer; }
+.flow .fs { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.flow .run { color: var(--muted); font-size: 12px; min-width: 84px; text-align: right; }
+.flow.done .ft { opacity: 0.75; }
+.cardbox { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.cardbox .ch { display: flex; justify-content: space-between; gap: 8px; }
+.cardbox .ci { font-size: 12px; margin-top: 4px; color: var(--ink); }
+.row.ended { opacity: 0.5; }
+.limrow { padding: 8px 0; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+.limrow:last-child { border-bottom: 0; }
+.limrow .ch { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 600px) { .flow { grid-template-columns: auto minmax(0, 1fr) auto; } .flow .fd, .flow .run { display: none; } }
 .finseg { margin-bottom: 10px; flex-wrap: wrap; max-width: 100%; }
 @media (max-width: 600px) { .barrow { grid-template-columns: 1fr auto; } .barrow .bt { grid-column: 1 / -1; grid-row: 2; } }
 .tabbar button[aria-current="page"] { opacity: 1; background: rgba(255,255,255,0.12); }
@@ -844,7 +860,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       { id: "desc", label: "Descrição", required: true },
       { type: "row", fields: [{ id: "kind", label: "Tipo", type: "select", options: FIN_KIND }, { id: "amount", label: "Valor (R$)", type: "number", required: true }] },
       { type: "row", fields: [{ id: "date", label: "Vencimento", type: "date", required: true }, { id: "status", label: "Situação", type: "select", options: [["pendente", "Pendente"], ["pago", "Pago / recebido"]] }] },
-      { id: "cat", label: "Categoria (para saídas)", type: "select", options: CAT_OUT },
+      { type: "row", fields: [{ id: "cat", label: "Categoria (para saídas)", type: "select", options: CAT_OUT }, { id: "pay", label: "Forma de pagamento", type: "select", options: PAY }] },
       { id: "clientId", label: "Cliente", type: "select", options: [["", "Nenhum"]].concat(clientOpts()) },
       { id: "partner", label: "Para quem pagou (se for saída)", ph: "Ex.: Vitor, Maju, Canva, contador" },
       { id: "nf", label: "Nota fiscal emitida (para entradas)", type: "check" },
@@ -895,8 +911,9 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       { id: "desc", label: "Descrição", required: true },
       { type: "row", fields: [{ id: "kind", label: "Tipo", type: "select", options: FIN_KIND }, { id: "amount", label: "Valor (R$)", type: "number", required: true }] },
       { type: "row", fields: [{ id: "day", label: "Dia do mês", type: "number" }, { id: "clientId", label: "Cliente", type: "select", options: [["", "Nenhum"]].concat(clientOpts()) }] },
-      { id: "cat", label: "Categoria (para saídas)", type: "select", options: CAT_OUT },
+      { type: "row", fields: [{ id: "cat", label: "Categoria (para saídas)", type: "select", options: CAT_OUT }, { id: "pay", label: "Forma de pagamento", type: "select", options: PAY }] },
       { id: "partner", label: "Para quem paga (se for saída)", ph: "Ex.: Vitor, Maju, Canva" },
+      { type: "row", fields: [{ id: "parcelas", label: "Nº de parcelas (vazio = todo mês)", type: "number", ph: "Ex.: 12" }, { id: "inicio", label: "Mês da 1ª parcela", type: "month" }] },
     ], r, async (v) => { const data = Object.assign({}, r, v); delete data.id; if (data.kind === "receber") data.cat = ""; return save("finrec", r.id, data); },
     r.id ? () => del("finrec", r.id) : null);
   }
@@ -1987,14 +2004,27 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
 
   // ---------- financeiro (só a dona): empresa, custos, notas, investimentos e pessoal ----------
   const CAT_OUT = [["equipe", "Equipe (Vitor, Maju…)"], ["ferramentas", "Ferramentas e assinaturas"], ["impostos", "Impostos e contador"], ["anuncios", "Anúncios da própria Nexo"],
-    ["investimento", "Investimento (cursos, equipamentos)"], ["divida", "Dívidas e acordos"], ["prolabore", "Pró-labore (sua retirada)"], ["outros", "Outros custos"]];
+    ["investimento", "Investimento (cursos, equipamentos)"], ["transporte", "Transporte (Uber, combustível)"], ["divida", "Acordos e empréstimos"], ["prolabore", "Pró-labore (sua retirada)"], ["outros", "Outros custos"]];
   const CAT_OUT_N = Object.fromEntries(CAT_OUT);
-  const CAT_COLOR = { equipe: "#2a9d8f", ferramentas: "#5b3fb0", impostos: "#b8730c", anuncios: "#b3264b", investimento: "#2b6cb0", divida: "#c43d2c", prolabore: "#1a3a51", outros: "#7a8794" };
-  const PES_CAT = [["prolabore", "Pró-labore / retirada da Nexo"], ["renda", "Outras rendas"], ["moradia", "Moradia"], ["casa", "Contas da casa (luz, água, internet)"], ["alimentacao", "Alimentação"], ["transporte", "Transporte"],
-    ["saude", "Saúde"], ["educacao", "Educação"], ["lazer", "Lazer"], ["compras", "Compras"], ["dividas", "Dívidas e cartão"], ["reserva", "Reserva e investimentos"], ["outros", "Outros"]];
+  const CAT_COLOR = { transporte: "#00857a", equipe: "#2a9d8f", ferramentas: "#5b3fb0", impostos: "#b8730c", anuncios: "#b3264b", investimento: "#2b6cb0", divida: "#c43d2c", prolabore: "#1a3a51", outros: "#7a8794" };
+  const PES_CAT = [["prolabore", "Pró-labore / retirada da Nexo"], ["renda", "Outras rendas"], ["moradia", "Moradia (aluguel)"], ["familia", "Ajuda à família"], ["casa", "Contas da casa (luz, água, internet)"], ["alimentacao", "Mercado"], ["comerfora", "Comer fora / delivery"], ["transporte", "Transporte"],
+    ["saude", "Saúde"], ["educacao", "Educação"], ["lazer", "Lazer"], ["compras", "Compras"], ["dividas", "Fatura do cartão"], ["reserva", "Reserva e investimentos"], ["outros", "Outros"]];
   const PES_CAT_N = Object.fromEntries(PES_CAT);
   const PES_IN = ["prolabore", "renda"];
   const NOTA_KIND = ["NF emitida", "NF recebida", "Recibo / comprovante", "Guia de imposto (DAS)", "Boleto", "Extrato", "Contrato", "Outro"];
+  const PAY = [["", "Não informado"], ["pix", "Pix / conta"], ["mp", "Cartão Mercado Pago"], ["caixa", "Cartão Caixa"], ["renner", "Cartão Renner"], ["cartao", "Outro cartão"], ["boleto", "Boleto"]];
+  const PAY_N = Object.fromEntries(PAY);
+  const CARDS = ["mp", "caixa", "renner", "cartao"];
+  const isCard = (p) => CARDS.includes(p);
+  // Dia de vencimento e limite de cada cartão (padrão do que a Luiza contou; muda em Configurar)
+  const CARD_DEF = { mp: [7, 500], caixa: [28, 1500], renner: [20, 600] };
+  const cardInfo = (k) => { const c = finCfg(), d = CARD_DEF[k] || [0, 0]; return { dia: Number(c["dia_" + k]) || d[0], lim: Number(c["lim_" + k]) || d[1] }; };
+  const mDiff = (a, b) => { const [ya, ma] = a.split("-").map(Number), [yb, mb] = b.split("-").map(Number); return (yb - ya) * 12 + (mb - ma); };
+  // Parcelados: número da parcela no mês (1..n); null quando é fixo para sempre
+  const parcelaNo = (r, m) => Number(r.parcelas) > 0 && r.inicio ? mDiff(r.inicio, m) + 1 : null;
+  const recActive = (r, m) => { const k = parcelaNo(r, m); return k === null || (k >= 1 && k <= Number(r.parcelas)); };
+  const parcelaFim = (r) => addMonth(r.inicio, Number(r.parcelas) - 1);
+  const mesCurto = (m) => MES[Number(m.slice(5)) - 1].slice(0, 3) + "/" + m.slice(2, 4);
   const finCfg = () => S.finclient._config || {};
   const amt = (e) => Number(e.amount) || 0;
   const sumOf = (list) => list.reduce((s, e) => s + amt(e), 0);
@@ -2007,6 +2037,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     if (e.kind === "imposto") return "impostos";
     if (e.kind === "investimento") return "investimento";
     if (/pr[oó].?labore|retirada/i.test(t)) return "prolabore";
+    if (/\buber\b|combust[ií]vel|gasolina|\b99\b/i.test(t)) return "transporte";
     if (/vitor|maju/i.test(t) || e.kind === "pagar") return "equipe";
     return "outros";
   }
@@ -2065,15 +2096,38 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     if (!["geral", "lanc", "fixos", "notas", "invest", "pessoal"].includes(tab)) return vFinCliente(tab);
     if (tab === "pessoal") return vPessoal();
     const m = S.finMonth, f = monthFin(m), cfg = finCfg();
-    const missing = S.finrec.filter((r) => !S.fin.some((e) => e.id === r.id + "_" + m)).length;
+    const missing = S.finrec.filter((r) => recActive(r, m) && !S.fin.some((e) => e.id === r.id + "_" + m)).length;
     const genBar = missing ? '<div class="notice" style="cursor:default">' + missing + " lançamento" + (missing > 1 ? "s" : "") + " fixo" + (missing > 1 ? "s" : "") + " ainda não gerado" + (missing > 1 ? "s" : "") + ' neste mês. <button type="button" class="btn primary" data-genrec="1">Gerar agora</button></div>' : "";
     const newBtn = '<button type="button" class="btn primary" data-new="fin">Novo lançamento</button>';
     if (tab === "geral") {
       const lucro = f.fat - f.custo, margem = f.fat ? Math.round(lucro / f.fat * 100) : 0;
       const imp = cfg.impostoPct ? f.fat * Number(cfg.impostoPct) / 100 : null;
       const cats = CAT_OUT.filter(([k]) => k !== "prolabore").map(([k, l]) => ({ label: l.split(" (")[0], value: sumOf(f.custos.filter((e) => catOf(e) === k)), color: CAT_COLOR[k] })).filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+      const saiuPago = sumOf(f.outs.filter((e) => e.status === "pago"));
+      const prox = f.ins.slice().sort(byDate).find((e) => e.status !== "pago");
+      // agenda do mês: entradas e saídas em ordem de data, com o saldo previsto ao lado
+      let run = 0;
+      const flowList = f.items.length ? '<ul class="flow-list">' + f.items.slice().sort(byDate).map((e) => {
+        const isIn = e.kind === "receber", pago = e.status === "pago"; run += (isIn ? 1 : -1) * amt(e);
+        return '<li class="flow' + (pago ? " done" : "") + '"><button type="button" class="pill ' + (pago ? "ok" : "warn") + '" data-paytoggle="' + e.id + '" style="border:0">' + (pago ? (isIn ? "recebido" : "pago") : (isIn ? "a receber" : "a pagar")) + '</button><span class="fd">' + dShort(e.date) + '</span><button type="button" class="ft" data-finrow="' + e.id + '">' + esc(e.desc) +
+          '<span class="fs">' + esc([e.clientId ? cname(e.clientId) : e.partner, isIn ? "" : (CAT_OUT_N[catOf(e)] || "").split(" (")[0], isCard(e.pay) ? PAY_N[e.pay] : ""].filter(Boolean).join(" · ")) + '</span></button><span class="num ' + (isIn ? "in" : "out") + '">' + (isIn ? "+ " : "− ") + brl(e.amount) + '</span><span class="num run" title="saldo previsto">' + brl(run) + "</span></li>";
+      }).join("") + "</ul>" : '<p class="empty">Nada lançado neste mês. Clique em Gerar agora para lançar os fixos.</p>';
+      // cartões: o que cai em cada fatura e quando as parcelas acabam
+      const cardItems = f.outs.filter((e) => isCard(e.pay)).map((e) => Object.assign({ origem: "Nexo" }, e))
+        .concat(S.pessoal.filter((e) => monthOf(e.date) === m && isCard(e.pay)).map((e) => Object.assign({ origem: "Pessoal" }, e)));
+      const cardsHtml = CARDS.map((k) => {
+        const list = cardItems.filter((e) => e.pay === k), ci = cardInfo(k); if (!list.length && !ci.lim) return "";
+        const usado = sumOf(list), pct = ci.lim ? Math.round(usado / ci.lim * 100) : 0;
+        const parc = S.finrec.filter((r) => r.pay === k && Number(r.parcelas) > 0 && r.inicio && parcelaFim(r) >= m);
+        const fim = parc.length ? parc.map(parcelaFim).sort().pop() : "";
+        return '<div class="cardbox"><div class="ch"><b>' + esc(PAY_N[k]) + (ci.dia ? ' <span class="muted" style="font-weight:500">· vence dia ' + ci.dia + "</span>" : "") + "</b><b>" + brl(usado) + "</b></div>" +
+          (ci.lim ? '<div class="prog" style="--p:' + Math.min(100, pct) + '%;margin:6px 0 4px"><i style="' + (pct > 80 ? "background:var(--bad)" : "") + '"></i></div><div class="muted">' + pct + "% do limite de " + brl(ci.lim) + "</div>" : "") + '<div class="muted">Nexo ' + brl(sumOf(list.filter((e) => e.origem === "Nexo"))) + " · pessoal " + brl(sumOf(list.filter((e) => e.origem === "Pessoal"))) + (fim ? " · parcelas até " + mesCurto(fim) : " · sem parcelas") + "</div>" +
+          '<div class="ci">' + list.map((e) => esc(e.desc.replace(/\s*\(\d+\/\d+\)$/, "")) + " " + brl(e.amount)).join(" · ") + "</div></div>";
+      }).join("") || '<p class="empty">Marque a forma de pagamento nos lançamentos (Pix, Cartão Mercado Pago, Cartão Caixa…) para ver aqui quanto vai para cada fatura.</p>';
       // pontos de atenção
       const tips = [];
+      const fimCartao = CARDS.map((k) => [k, S.finrec.filter((r) => r.pay === k && Number(r.parcelas) > 0 && r.inicio && parcelaFim(r) >= m).map(parcelaFim).sort().pop()]).filter((x) => x[1]);
+      if (fimCartao.length) tips.push(["acc", "Para juntar as assinaturas num cartão só: " + fimCartao.map(([k, fm]) => PAY_N[k] + " fica sem parcelas depois de " + mesCurto(fm)).join("; ") + ". Aí é só trocar a forma de pagamento das assinaturas em Custos fixos."]);
       const byClient = {}; f.ins.forEach((e) => { if (e.clientId) byClient[e.clientId] = (byClient[e.clientId] || 0) + amt(e); });
       const top = Object.entries(byClient).sort((a, b) => b[1] - a[1])[0];
       if (top && f.fat && top[1] / f.fat >= 0.4) tips.push(["warn", cname(top[0]) + " é " + Math.round(top[1] / f.fat * 100) + "% do faturamento do mês. Vale fechar mais 1 ou 2 contratos para não depender de um cliente só."]);
@@ -2083,35 +2137,40 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       if (divTot) tips.push(["acc", "Dívidas e acordos: " + brl(divPago) + " já pagos de " + brl(divTot) + " lançados (" + Math.round(divPago / divTot * 100) + "%). Faltam " + brl(divTot - divPago) + "."]);
       if (!cfg.impostoPct) tips.push(["acc", "Defina a % de imposto (Simples/MEI) em Configurar: a central passa a mostrar quanto guardar de cada recebimento."]);
       if (!cfg.proLabore) tips.push(["acc", "Defina um pró-labore fixo em Configurar. Retirar sempre o mesmo valor separa o seu dinheiro do da empresa."]);
-      const fixos = sumOf(S.finrec.filter((r) => r.kind !== "receber")); const fixIn = sumOf(S.finrec.filter((r) => r.kind === "receber"));
+      const fixos = sumOf(S.finrec.filter((r) => r.kind !== "receber" && recActive(r, m))); const fixIn = sumOf(S.finrec.filter((r) => r.kind === "receber" && recActive(r, m)));
       if (fixIn && fixos) tips.push([fixos / fixIn > 0.5 ? "bad" : "ok", "Custos fixos mensais: " + brl(fixos) + " (" + Math.round(fixos / fixIn * 100) + "% da receita fixa de " + brl(fixIn) + ")."]);
       return finHead("Financeiro", "Quanto entrou, quanto saiu, para onde foi e o que sobrou.", '<button type="button" class="btn" data-fincfg="1">Configurar</button>' + newBtn) + genBar +
         '<div class="grid">' +
-        '<section class="panel c3"><div class="k">Faturamento do mês</div><div class="big in">' + brl(f.fat) + '</div><div class="muted">Recebido: ' + brl(f.fatPago) + "</div></section>" +
-        '<section class="panel c3"><div class="k">Custos do mês</div><div class="big out">' + brl(f.custo) + '</div><div class="muted">Pago: ' + brl(f.custoPago) + "</div></section>" +
-        '<section class="panel dark c3"><div class="k">Lucro previsto</div><div class="big">' + brl(lucro) + '</div><div class="muted">Margem ' + margem + "%" + (f.prolabore ? " · pró-labore " + brl(f.prolabore) : "") + "</div></section>" +
-        '<section class="panel c3"><div class="k">Guardar para impostos</div><div class="big">' + (imp == null ? "—" : brl(imp)) + '</div><div class="muted">' + (imp == null ? "Defina a % em Configurar" : cfg.impostoPct + "% do faturamento") + "</div></section>" +
+        '<section class="panel c3"><div class="k">Faturamento do mês</div><div class="big">' + brl(f.fat) + '</div><div class="muted">Lucro previsto ' + brl(lucro) + " · margem " + margem + "%</div></section>" +
+        '<section class="panel c3"><div class="k">Entrou até agora</div><div class="big in">' + brl(f.fatPago) + '</div><div class="muted">' + (f.fat - f.fatPago > 0 ? "Falta " + brl(f.fat - f.fatPago) + (prox ? " · próximo: " + esc(prox.clientId ? cname(prox.clientId) : prox.desc) + " " + dShort(prox.date) : "") : (f.fat ? "Todos os clientes pagaram" : "Nada a receber")) + "</div></section>" +
+        '<section class="panel c3"><div class="k">Saiu até agora</div><div class="big out">' + brl(saiuPago) + '</div><div class="muted">Previsto no mês: ' + brl(sumOf(f.outs)) + "</div></section>" +
+        '<section class="panel dark c3"><div class="k">Em caixa agora</div><div class="big">' + brl(f.fatPago - saiuPago) + '</div><div class="muted">' + (imp == null ? "Entrou menos o que já saiu" : "Guarde " + brl(imp) + " para impostos (" + cfg.impostoPct + "%)") + "</div></section>" +
+        '<section class="panel c7"><div class="ph"><h2>Agenda do mês</h2><span class="k">clique para marcar pago</span></div>' + flowList + "</section>" +
+        '<section class="panel c5"><div class="ph"><h2>Nos cartões</h2><span class="k">Nexo + pessoal</span></div>' + cardsHtml + "</section>" +
         '<section class="panel c6"><div class="ph"><h2>Para onde foi o dinheiro</h2><span class="k">custos por categoria</span></div>' + barList(cats, f.custo) + "</section>" +
         '<section class="panel c6"><div class="ph"><h2>Últimos 6 meses</h2></div>' + trendSvg(m) + "</section>" +
         '<section class="panel c12"><div class="ph"><h2>Pontos de atenção</h2></div><ul class="list">' + (tips.length ? tips.map(([cls, t]) => '<li class="row" style="grid-template-columns:auto 1fr"><span class="pill ' + cls + '">●</span><span class="t" style="font-weight:500">' + esc(t) + "</span></li>").join("") : '<li class="empty">Tudo em dia.</li>') + "</ul></section></div>";
     }
     if (tab === "lanc") {
       const flt = S.finFilter || "todos";
-      const rows = f.items.filter((e) => flt === "todos" || (flt === "entradas" ? e.kind === "receber" : e.kind !== "receber")).sort(byDate);
-      return finHead("Lançamentos", "Todas as entradas e saídas do mês. Clique na situação para marcar como pago ou recebido.", newBtn) + genBar +
-        '<div class="seg">' + [["todos", "Todos"], ["entradas", "Entradas"], ["saidas", "Saídas"]].map(([k, l]) => '<button type="button" data-finfilter="' + k + '" aria-pressed="' + (flt === k) + '">' + l + "</button>").join("") + "</div>" +
+      const FL = { todos: () => true, entradas: (e) => e.kind === "receber", saidas: (e) => e.kind !== "receber", pendentes: (e) => e.status !== "pago", pagos: (e) => e.status === "pago" };
+      const rows = f.items.filter(FL[flt] || FL.todos).sort(byDate);
+      const tot = sumOf(rows.filter((e) => e.kind === "receber")) - sumOf(rows.filter((e) => e.kind !== "receber"));
+      return finHead("Lançamentos", "Todas as entradas e saídas do mês. Clique na situação para marcar como pago ou recebido.", '<button type="button" class="btn" data-newcat="transporte">+ Uber / transporte</button>' + newBtn) + genBar +
+        '<div class="toolbar"><div class="seg finseg" style="margin:0">' + [["todos", "Todos"], ["entradas", "Entradas"], ["saidas", "Saídas"], ["pendentes", "Pendentes"], ["pagos", "Já pagos e recebidos"]].map(([k, l]) => '<button type="button" data-finfilter="' + k + '" aria-pressed="' + (flt === k) + '">' + l + "</button>").join("") + '</div><span class="muted">' + rows.length + " lançamento" + (rows.length === 1 ? "" : "s") + " · saldo " + brl(tot) + "</span></div>" +
         '<section class="panel">' + finTable(rows, "Nenhum lançamento neste filtro.") + "</section>";
     }
     if (tab === "fixos") {
-      const ins = S.finrec.filter((r) => r.kind === "receber"), outs = S.finrec.filter((r) => r.kind !== "receber");
-      const recRow = (r) => '<li><button type="button" class="row" data-rec="' + r.id + '"><span class="pill">dia ' + esc(r.day) + '</span><span class="t">' + esc(r.desc) + '<div class="s">' + esc(r.kind === "receber" ? (r.clientId ? cname(r.clientId) : "Entrada") : (CAT_OUT_N[catOf(r)] || "")) + (r.partner ? " · " + esc(r.partner) : "") + "</div></span><span>" + brl(r.amount) + "</span></button></li>";
-      const groups = CAT_OUT.map(([k, l]) => [k, l, outs.filter((r) => catOf(r) === k)]).filter((g) => g[2].length);
+      const ins = S.finrec.filter((r) => r.kind === "receber" && recActive(r, m)), outsAll = S.finrec.filter((r) => r.kind !== "receber"), outs = outsAll.filter((r) => recActive(r, m));
+      const recInfo = (r) => { const k = parcelaNo(r, m); return [r.partner, k === null ? "" : (k > Number(r.parcelas) ? "parcelas encerradas" : k < 1 ? "começa em " + mesCurto(r.inicio) : "parcela " + k + "/" + r.parcelas + " · última em " + mesCurto(parcelaFim(r))), isCard(r.pay) ? PAY_N[r.pay] : ""].filter(Boolean).join(" · "); };
+      const recRow = (r) => '<li><button type="button" class="row' + (recActive(r, m) ? "" : " ended") + '" data-rec="' + r.id + '"><span class="pill">dia ' + esc(r.day) + '</span><span class="t">' + esc(r.desc) + '<div class="s">' + esc(r.kind === "receber" ? (r.clientId ? cname(r.clientId) : "Entrada") : recInfo(r)) + "</div></span><span>" + brl(r.amount) + "</span></button></li>";
+      const groups = CAT_OUT.map(([k, l]) => [k, l, outsAll.filter((r) => catOf(r) === k)]).filter((g) => g[2].length);
       return finHead("Custos fixos", "O que entra e sai todo mês. Todo dia 1 é só clicar em Gerar agora para lançar o mês.", '<button type="button" class="btn" data-newrec="equipe" data-partner="Vitor">+ Vitor</button><button type="button" class="btn" data-newrec="equipe" data-partner="Maju">+ Maju</button><button type="button" class="btn" data-newrec="ferramentas">+ Ferramenta</button><button type="button" class="btn primary" data-new="rec">Novo fixo</button>') + genBar +
         '<div class="grid"><section class="panel c4"><div class="k">Entradas fixas por mês</div><div class="big in">' + brl(sumOf(ins)) + "</div></section>" +
-        '<section class="panel c4"><div class="k">Saídas fixas por mês</div><div class="big out">' + brl(sumOf(outs)) + "</div></section>" +
+        '<section class="panel c4"><div class="k">Saídas fixas neste mês</div><div class="big out">' + brl(sumOf(outs)) + "</div></section>" +
         '<section class="panel dark c4"><div class="k">Sobra fixa</div><div class="big">' + brl(sumOf(ins) - sumOf(outs)) + '</div><div class="muted">antes dos custos variáveis</div></section>' +
         '<section class="panel c6"><div class="ph"><h2>Entradas fixas</h2></div><ul class="list">' + (ins.length ? ins.map(recRow).join("") : '<li class="empty">Nenhuma.</li>') + "</ul></section>" +
-        '<section class="panel c6"><div class="ph"><h2>Saídas fixas</h2></div>' + (groups.length ? groups.map(([k, l, list]) => '<div class="k" style="margin-top:6px;color:' + CAT_COLOR[k] + '">' + esc(l) + " · " + brl(sumOf(list)) + '</div><ul class="list">' + list.map(recRow).join("") + "</ul>").join("") : '<p class="empty">Cadastre o que você paga todo mês: Vitor, Maju, ferramentas (Canva, CapCut, Claude, Google…), contador.</p>') + "</section></div>";
+        '<section class="panel c6"><div class="ph"><h2>Saídas fixas</h2></div>' + (groups.length ? groups.map(([k, l, list]) => '<div class="k" style="margin-top:6px;color:' + CAT_COLOR[k] + '">' + esc(l) + " · " + brl(sumOf(list.filter((r) => recActive(r, m)))) + '</div><ul class="list">' + list.map(recRow).join("") + "</ul>").join("") : '<p class="empty">Cadastre o que você paga todo mês: Vitor, Maju, ferramentas (Canva, CapCut, Claude, Google…), contador.</p>') + "</section></div>";
     }
     if (tab === "notas") {
       const docs = S.findocs.filter((d) => monthOf(d.date) === m).sort((a, b) => (a.date || "") < (b.date || "") ? -1 : 1);
@@ -2150,7 +2209,18 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     const meta = Number(cfg.reservaMeta) || (fixos ? fixos * 6 : 0), atual = Number(cfg.reservaAtual) || 0;
     const missing = S.pessoalrec.filter((r) => !S.pessoal.some((e) => e.id === r.id + "_" + m)).length;
     const row = (e) => '<tr class="click" data-pes="' + e.id + '"><td>' + dShort(e.date) + "</td><td>" + esc(e.desc) + "</td><td>" + esc(PES_CAT_N[e.cat] || e.cat || "") + '</td><td class="num ' + (PES_IN.includes(e.cat) ? "in" : "out") + '">' + (PES_IN.includes(e.cat) ? "+ " : "− ") + brl(e.amount) + '</td><td><button type="button" class="pill ' + (e.status === "pago" ? "ok" : "warn") + '" data-pestoggle="' + e.id + '" style="border:0">' + (e.status === "pago" ? "pago" : "pendente") + "</button></td></tr>";
-    return finHead("Financeiro pessoal", "Seu dinheiro, separado do da Nexo. O pró-labore lançado na empresa entra aqui sozinho.", '<button type="button" class="btn" data-newpesrec="1">Conta fixa</button><button type="button" class="btn primary" data-newpes="1">Novo lançamento</button>') +
+    // limites: quanto já foi e quanto ainda dá para gastar por semana até o fim do mês
+    const [ly, lmo] = m.split("-").map(Number), fimMes = new Date(ly, lmo, 0).getDate();
+    const diasRest = m === thisMonth() ? fimMes - new Date().getDate() + 1 : m > thisMonth() ? fimMes : 0;
+    const limites = [["comerfora", "Comer fora / delivery", Number(cfg.limComerFora) || 0], ["alimentacao", "Mercado", Number(cfg.limMercado) || 800]];
+    const limitesHtml = '<section class="panel c12"><div class="ph"><h2>Limites do mês</h2><button type="button" class="btn ghost" data-fincfg="1">Ajustar limites</button></div>' + limites.map(([k, l, lim]) => {
+      const gasto = sumOf(saidas.filter((e) => e.cat === k));
+      if (!lim) return '<div class="limrow"><b>' + esc(l) + "</b><span class=\"muted\">Gastou " + brl(gasto) + ' neste mês. Defina um limite em Ajustar limites para acompanhar.</span></div>';
+      const pct = Math.round(gasto / lim * 100), resta = lim - gasto, semana = diasRest ? Math.max(0, resta) / Math.max(1, diasRest / 7) : 0;
+      return '<div class="limrow"><div class="ch"><b>' + esc(l) + "</b><span>" + brl(gasto) + " de " + brl(lim) + '</span></div><div class="prog" style="--p:' + Math.min(100, pct) + '%"><i style="' + (pct > 100 ? "background:var(--bad)" : pct > 80 ? "background:var(--warn, #b8730c)" : "") + '"></i></div><div class="muted">' +
+        (resta < 0 ? "Passou " + brl(-resta) + " do limite." : "Ainda pode gastar " + brl(resta) + (diasRest >= 7 ? " · cerca de " + brl(semana) + " por semana até o fim do mês" : "")) + "</div></div>";
+    }).join("") + "</section>";
+    return finHead("Financeiro pessoal", "Seu dinheiro, separado do da Nexo. O pró-labore lançado na empresa entra aqui sozinho.", '<button type="button" class="btn" data-newpescat="comerfora">+ Comer fora</button><button type="button" class="btn" data-newpescat="alimentacao">+ Mercado</button>' + '<button type="button" class="btn" data-newpesrec="1">Conta fixa</button><button type="button" class="btn primary" data-newpes="1">Novo lançamento</button>') +
       (missing ? '<div class="notice" style="cursor:default">' + missing + ' conta' + (missing > 1 ? "s" : "") + ' fixa' + (missing > 1 ? "s" : "") + ' ainda não lançada' + (missing > 1 ? "s" : "") + ' neste mês. <button type="button" class="btn primary" data-genprec="1">Lançar agora</button></div>' : "") +
       '<div class="grid"><section class="panel c3"><div class="k">Entrou</div><div class="big in">' + brl(entradas) + '</div><div class="muted">' + (daNexo.length ? "inclui " + brl(sumOf(daNexo)) + " de pró-labore" : "Lance seu pró-labore no financeiro da Nexo") + "</div></section>" +
       '<section class="panel c3"><div class="k">Saiu</div><div class="big out">' + brl(totS) + "</div></section>" +
@@ -2160,6 +2230,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       '<section class="panel c6"><div class="ph"><h2>Reserva de emergência</h2><button type="button" class="btn ghost" data-fincfg="1">Ajustar</button></div>' +
         (meta ? '<div class="prog" style="--p:' + Math.min(100, Math.round(atual / meta * 100)) + '%"><i></i></div><div class="muted">' + brl(atual) + " de " + brl(meta) + " (" + Math.round(atual / meta * 100) + "%)" + (Number(cfg.reservaMeta) ? "" : " · meta sugerida: 6 meses das suas contas fixas") + "</div>" : '<p class="empty">Cadastre suas contas fixas para a central sugerir a meta (6 meses de custo de vida).</p>') +
         '<div class="k" style="margin-top:8px">Contas fixas pessoais · ' + brl(fixos) + "/mês</div>" + '<ul class="list">' + (S.pessoalrec.length ? S.pessoalrec.map((r) => '<li><button type="button" class="row" data-pesrec="' + r.id + '"><span class="pill">dia ' + esc(r.day) + '</span><span class="t">' + esc(r.desc) + '<div class="s">' + esc(PES_CAT_N[r.cat] || "") + "</div></span><span>" + brl(r.amount) + "</span></button></li>").join("") : '<li class="empty">Nenhuma conta fixa.</li>') + "</ul></section>" +
+      limitesHtml +
       '<section class="panel c12"><div class="ph"><h2>Lançamentos do mês</h2></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th></tr></thead><tbody>' +
         (daNexo.map((e) => '<tr><td>' + dShort(e.date) + "</td><td>" + esc(e.desc) + ' <span class="muted">(da Nexo)</span></td><td>Pró-labore</td><td class="num in">+ ' + brl(e.amount) + "</td><td>" + (e.status === "pago" ? '<span class="pill ok">recebido</span>' : '<span class="pill warn">pendente</span>') + "</td></tr>").join("") +
         (list.length ? list.map(row).join("") : (daNexo.length ? "" : '<tr><td colspan="5" class="empty">Nenhum lançamento pessoal neste mês.</td></tr>'))) + "</tbody></table></div></section></div>" +
@@ -2171,6 +2242,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       { id: "desc", label: "Descrição", required: true, ph: "Ex.: Aluguel, mercado, academia" },
       { type: "row", fields: [{ id: "cat", label: "Categoria", type: "select", options: PES_CAT }, { id: "amount", label: "Valor (R$)", type: "number", required: true }] },
       { type: "row", fields: [{ id: "date", label: "Data", type: "date", required: true }, { id: "status", label: "Situação", type: "select", options: [["pendente", "Pendente"], ["pago", "Pago / recebido"]] }] },
+      { id: "pay", label: "Forma de pagamento", type: "select", options: PAY },
       { id: "notes", label: "Observações", type: "textarea" },
     ], e, async (v) => { const data = Object.assign({}, e, v); delete data.id; return save("pessoal", e.id || uid("pe"), data); }, e.id ? () => del("pessoal", e.id) : null);
   }
@@ -2179,7 +2251,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     openDrawer(r.id ? "Conta fixa" : "Nova conta fixa pessoal", [
       { id: "desc", label: "Descrição", required: true, ph: "Ex.: Aluguel, internet, plano de saúde" },
       { type: "row", fields: [{ id: "cat", label: "Categoria", type: "select", options: PES_CAT }, { id: "amount", label: "Valor (R$)", type: "number", required: true }] },
-      { id: "day", label: "Dia do mês", type: "number" },
+      { type: "row", fields: [{ id: "day", label: "Dia do mês", type: "number" }, { id: "pay", label: "Forma de pagamento", type: "select", options: PAY }] },
     ], r, async (v) => { const data = Object.assign({}, r, v); delete data.id; return save("pessoalrec", r.id || uid("pr"), data); }, r.id ? () => del("pessoalrec", r.id) : null);
   }
   function editFinCfg() {
@@ -2187,6 +2259,11 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     openDrawer("Configurar financeiro", [
       { type: "row", fields: [{ id: "impostoPct", label: "% de imposto sobre o faturamento", type: "number", ph: "Ex.: 6" }, { id: "proLabore", label: "Pró-labore fixo (R$)", type: "number" }] },
       { type: "row", fields: [{ id: "reservaMeta", label: "Meta da reserva de emergência (R$)", type: "number", ph: "vazio = 6 meses das contas fixas" }, { id: "reservaAtual", label: "Quanto já tem guardado (R$)", type: "number" }] },
+      { type: "row", fields: [{ id: "limMercado", label: "Limite de mercado por mês (R$)", type: "number", ph: "800" }, { id: "limComerFora", label: "Limite de comer fora por mês (R$)", type: "number", ph: "Ex.: 300" }] },
+      { type: "html", html: '<p class="note" style="margin:4px 0 0">Cartões: dia de vencimento e limite. Vazio usa o padrão (Mercado Pago dia 7 · R$ 500, Caixa dia 28 · R$ 1.500, Renner dia 20 · R$ 600).</p>' },
+      { type: "row", fields: [{ id: "dia_mp", label: "Mercado Pago · vence dia", type: "number" }, { id: "lim_mp", label: "Mercado Pago · limite (R$)", type: "number" }] },
+      { type: "row", fields: [{ id: "dia_caixa", label: "Caixa · vence dia", type: "number" }, { id: "lim_caixa", label: "Caixa · limite (R$)", type: "number" }] },
+      { type: "row", fields: [{ id: "dia_renner", label: "Renner · vence dia", type: "number" }, { id: "lim_renner", label: "Renner · limite (R$)", type: "number" }] },
     ], c, async (v) => save("finclient", "_config", Object.assign({}, c, v)));
   }
   function editNota(d, preset) {
@@ -2205,7 +2282,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       if (file) {
         if (!assets) { setErr("O envio de arquivos não está disponível agora."); return false; }
         try { const path = "financeiro/" + monthOf(data.date) + "/" + Date.now() + "-" + file.name.replace(/[^\w.-]+/g, "_"); await assets.ref(path).put(file, { contentType: file.type || "application/pdf" }); data.link = await assets.ref(path).getDownloadURL(); data.path = path; }
-        catch (e) { setErr("Não consegui enviar o arquivo. Publique as regras novas do Storage (financeiro) e tente de novo."); return false; }
+        catch (e) { setErr("Não consegui enviar o arquivo (" + ((e && e.code) || "erro") + "). Mande um print desta mensagem para o Claude."); return false; }
       }
       if (!d.id) data.created = new Date().toISOString();
       return save("findocs", d.id || uid("doc"), data);
@@ -2238,7 +2315,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
   function go(view) { S.view = view; S.err = ""; try { localStorage.setItem("nexo-view2", view); } catch (e) {} render(); window.scrollTo(0, 0); }
 
   document.addEventListener("click", async (ev) => {
-    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-fincfg],[data-newrec],[data-newcat],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
+    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-fincfg],[data-newrec],[data-newcat],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
     if (!el || el.closest("dialog")) return;
     const d = el.dataset;
     if (d.demwho) { S.demWho = d.demwho; return render(); }
@@ -2257,11 +2334,12 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
     if (d.finfilter) { S.finFilter = d.finfilter; return render(); }
     if (d.fincfg) return editFinCfg();
     if (d.newrec) return editRec(null, { kind: "pagar", cat: d.newrec, partner: d.partner || "", day: 5 });
-    if (d.newcat) return editFin(null, { kind: d.newcat === "investimento" ? "investimento" : "pagar", cat: d.newcat });
+    if (d.newcat) return editFin(null, Object.assign({ kind: d.newcat === "investimento" ? "investimento" : "gasto", cat: d.newcat, status: "pago" }, d.newcat === "transporte" ? { desc: "Uber", date: today(), pay: "renner" } : {}));
     if (d.newnota) return editNota();
     if (d.nota) return editNota(S.findocs.find((x) => x.id === d.nota));
     if (d.nfok) return patch("fin", d.nfok, { nf: true });
     if (d.newpes) return editPessoal();
+    if (d.newpescat) return editPessoal(null, { cat: d.newpescat, status: "pago", date: today(), desc: d.newpescat === "comerfora" ? "Comer fora" : "Mercado" });
     if (d.pes) return editPessoal(S.pessoal.find((x) => x.id === d.pes));
     if (d.newpesrec) return editPessoalRec();
     if (d.pesrec) return editPessoalRec(S.pessoalrec.find((x) => x.id === d.pesrec));
@@ -2344,8 +2422,9 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       const m = S.finMonth; const [y, mo] = m.split("-").map(Number); const last = new Date(y, mo, 0).getDate();
       for (const r of S.finrec) {
         const id = r.id + "_" + m;
-        if (S.fin.some((e) => e.id === id)) continue;
-        await save("fin", id, { desc: r.desc, kind: r.kind, amount: r.amount, clientId: r.clientId || "", partner: r.partner || "", cat: r.kind === "receber" ? "" : catOf(r), date: m + "-" + pad(Math.min(Number(r.day) || 1, last)), status: "pendente", nf: false, recId: r.id });
+        if (!recActive(r, m) || S.fin.some((e) => e.id === id)) continue;
+        const k = parcelaNo(r, m);
+        await save("fin", id, { pay: r.pay || "", desc: r.desc + (k ? " (" + k + "/" + r.parcelas + ")" : ""), kind: r.kind, amount: r.amount, clientId: r.clientId || "", partner: r.partner || "", cat: r.kind === "receber" ? "" : catOf(r), date: m + "-" + pad(Math.min(Number(r.day) || 1, last)), status: "pendente", nf: false, recId: r.id });
       }
     }
     if (d.genprec) {
@@ -2353,7 +2432,7 @@ form.quick select, form.quick input[type=date] { border: 1px solid var(--line); 
       for (const r of S.pessoalrec) {
         const id = r.id + "_" + m;
         if (S.pessoal.some((e) => e.id === id)) continue;
-        await save("pessoal", id, { desc: r.desc, cat: r.cat || "outros", amount: r.amount, date: m + "-" + pad(Math.min(Number(r.day) || 1, last)), status: "pendente", recId: r.id });
+        await save("pessoal", id, { pay: r.pay || "", desc: r.desc, cat: r.cat || "outros", amount: r.amount, date: m + "-" + pad(Math.min(Number(r.day) || 1, last)), status: "pendente", recId: r.id });
       }
     }
   });
