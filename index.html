@@ -2106,7 +2106,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const dups = new Set(dupIds(rows.flatMap((r) => r.items || [])).flat().map((e) => e.id));
     return '<div class="bars">' + rows.map((r) => {
       const open = r.items && S.barOpen === r.key;
-      const det = open ? '<ul class="bardet">' + r.items.slice().sort(byDate).map((e) => '<li><button type="button" ' + attr + '="' + e.id + '"><span class="muted">' + dShort(e.date) + "</span> " + esc(e.desc) + (dups.has(e.id) ? ' <span class="pill bad">repetido?</span>' : "") + (isCard(e.pay) ? ' <span class="muted">· ' + esc(PAY_N[e.pay]) + "</span>" : "") + (e.status === "pago" ? "" : ' <span class="muted">· pendente</span>') + '</button><span class="num">' + brl(e.amount) + "</span></li>").join("") + "</ul>" : "";
+      const det = open ? '<ul class="bardet">' + r.items.slice().sort(byDate).map((e) => '<li><button type="button" ' + attr + '="' + e.id + '"><span class="muted">' + dShort(e.date) + "</span> " + esc(e.desc) + (dups.has(e.id) ? ' <span class="pill bad">repetido?</span> <span class="muted">' + (e.recId ? "· do fixo" : "· lançado à mão") + "</span>" : "") + (isCard(e.pay) ? ' <span class="muted">· ' + esc(PAY_N[e.pay]) + "</span>" : "") + (e.status === "pago" ? "" : ' <span class="muted">· pendente</span>') + '</button><span class="num">' + brl(e.amount) + "</span></li>").join("") + "</ul>" : "";
       return (r.items ? '<button type="button" class="barrow click' + (open ? " open" : "") + '" data-barcat="' + esc(r.key) + '" title="Ver o que foi pago">' : '<div class="barrow">') + '<div class="bl"><span class="dot" style="--c:' + esc(r.color) + '"></span>' + esc(r.label) + '</div><div class="bt"><i style="width:' + (total ? Math.max(2, Math.round(r.value / total * 100)) : 0) + "%;background:" + esc(r.color) + '"></i></div><div class="bv">' + brl(r.value) + (total ? ' <span class="muted">' + Math.round(r.value / total * 100) + "%</span>" : "") + "</div>" + (r.items ? "</button>" : "</div>") + det;
     }).join("") + "</div>";
   }
@@ -2178,9 +2178,11 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
         const usado = sumOf(list), pct = ci.lim ? Math.round(usado / ci.lim * 100) : 0;
         const parc = S.finrec.filter((r) => r.pay === k && Number(r.parcelas) > 0 && r.inicio && parcelaFim(r) >= m);
         const fim = parc.length ? parc.map(parcelaFim).sort().pop() : "";
+        const fpaga = !!finCfg()["fatpaga_" + k + "_" + m], pend = list.filter((e) => e.status !== "pago").length;
+        const fbtn = list.length ? '<div style="margin-top:6px">' + (fpaga ? '<span class="pill ok">fatura paga</span> <button type="button" class="btn ghost" data-fatura="' + k + '" style="padding:2px 8px;font-size:12px">desfazer</button>' : '<button type="button" class="btn" data-fatura="' + k + '" style="padding:4px 10px;font-size:12px">Paguei a fatura</button>' + (pend ? ' <span class="muted">' + pend + (pend > 1 ? " itens" : " item") + " pendente" + (pend > 1 ? "s" : "") + "</span>" : "")) + "</div>" : "";
         return '<div class="cardbox"><div class="ch"><b>' + esc(PAY_N[k]) + (ci.dia ? ' <span class="muted" style="font-weight:500">· vence dia ' + ci.dia + "</span>" : "") + "</b><b>" + brl(usado) + "</b></div>" +
           (ci.lim ? '<div class="prog" style="--p:' + Math.min(100, pct) + '%;margin:6px 0 4px"><i style="' + (pct > 80 ? "background:var(--bad)" : "") + '"></i></div><div class="muted">' + pct + "% do limite de " + brl(ci.lim) + "</div>" : "") + '<div class="muted">Nexo ' + brl(sumOf(list.filter((e) => e.origem === "Nexo"))) + " · pessoal " + brl(sumOf(list.filter((e) => e.origem === "Pessoal"))) + (fim ? " · parcelas até " + mesCurto(fim) : " · sem parcelas") + "</div>" +
-          '<div class="ci">' + list.map((e) => esc(e.desc.replace(/\s*\(\d+\/\d+\)$/, "")) + " " + brl(e.amount)).join(" · ") + "</div></div>";
+          '<div class="ci">' + list.map((e) => esc(e.desc.replace(/\s*\(\d+\/\d+\)$/, "")) + " " + brl(e.amount)).join(" · ") + "</div>" + fbtn + "</div>";
       }).join("") || '<p class="empty">Marque a forma de pagamento nos lançamentos (Pix, Cartão Mercado Pago, Cartão Caixa…) para ver aqui quanto vai para cada fatura.</p>';
       // pontos de atenção
       const tips = [];
@@ -2200,7 +2202,9 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       if (!cfg.proLabore) tips.push(["acc", "Defina um pró-labore fixo em Configurar. Retirar sempre o mesmo valor separa o seu dinheiro do da empresa."]);
       const fixos = sumOf(S.finrec.filter((r) => r.kind !== "receber" && recActive(r, m))); const fixIn = sumOf(S.finrec.filter((r) => r.kind === "receber" && recActive(r, m)));
       if (fixIn && fixos) tips.push([fixos / fixIn > 0.5 ? "bad" : "ok", "Custos fixos mensais: " + brl(fixos) + " (" + Math.round(fixos / fixIn * 100) + "% da receita fixa de " + brl(fixIn) + ")."]);
-      return finHead("Financeiro", "Quanto entrou, quanto saiu, para onde foi e o que sobrou.", '<button type="button" class="btn" data-fincfg="1">Configurar</button>' + newBtn) + genBar +
+      const sobra = Math.round((f.cashPago - saiuPago) * 100) / 100;
+      const plBtn = sobra > 0 ? '<button type="button" class="btn" data-prolabore="' + sobra + '">Tirar pró-labore</button>' : "";
+      return finHead("Financeiro", "Quanto entrou, quanto saiu, para onde foi e o que sobrou.", plBtn + '<button type="button" class="btn" data-fincfg="1">Configurar</button>' + newBtn) + genBar +
         '<div class="grid">' +
         '<section class="panel c3"><div class="k">Faturamento do mês</div><div class="big">' + brl(f.fat) + '</div><div class="muted">Lucro previsto ' + brl(lucro) + " · margem " + margem + "%</div></section>" +
         '<section class="panel c3"><div class="k">Entrou até agora</div><div class="big in">' + brl(f.cashPago) + '</div><div class="muted">' + (f.abatPago ? "Contratos já pagos: " + brl(f.fatPago) + " (" + brl(f.abatPago) + " descontados) · " : "") + (f.fat - f.fatPago > 0 ? "Falta " + brl(f.fat - f.fatPago) + (prox ? " · próximo: " + esc(prox.clientId ? cname(prox.clientId) : prox.desc) + " " + dShort(prox.date) : "") : (f.fat ? "Todos os clientes pagaram" : "Nada a receber")) + "</div></section>" +
@@ -2376,7 +2380,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   function go(view) { S.view = view; S.err = ""; try { localStorage.setItem("nexo-view2", view); } catch (e) {} render(); window.scrollTo(0, 0); }
 
   document.addEventListener("click", async (ev) => {
-    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
+    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-fatura],[data-prolabore],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
     if (!el || el.closest("dialog")) return;
     const d = el.dataset;
     if (d.demwho) { S.demWho = d.demwho; return render(); }
@@ -2477,6 +2481,19 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     if (d.mode) { S.mode = d.mode; try { localStorage.setItem("nexo-mode-q", d.mode); } catch (e) {} return render(); }
     if (d.cal) { S.calMonth = addMonth(S.calMonth, Number(d.cal)); return render(); }
     if (d.fin) { S.finMonth = addMonth(S.finMonth, Number(d.fin)); return render(); }
+    if (d.prolabore) {
+      const imp = finCfg().impostoPct ? Math.round(monthFin(S.finMonth).fat * Number(finCfg().impostoPct)) / 100 : 0;
+      const v = Math.max(0, Math.round((Number(d.prolabore) - imp) * 100) / 100);
+      return editFin(null, { kind: "pagar", cat: "prolabore", desc: "Pró-labore", partner: "Luiza", status: "pago", pay: "pix", amount: v, date: today().slice(0, 7) === S.finMonth ? today() : S.finMonth + "-05", notes: "Sugestão: o que sobrou em caixa" + (imp ? " menos " + brl(imp) + " guardados para impostos" : "") + ". Ajuste se quiser deixar uma reserva na Nexo." });
+    }
+    if (d.fatura) {
+      const k = d.fatura, m = S.finMonth, key = "fatpaga_" + k + "_" + m, c = finCfg(), paga = !c[key];
+      if (paga) {
+        for (const e of S.fin.filter((x) => monthOf(x.date) === m && x.pay === k && x.kind !== "receber" && x.status !== "pago")) await patch("fin", e.id, { status: "pago" });
+        for (const e of S.pessoal.filter((x) => monthOf(x.date) === m && x.pay === k && x.status !== "pago")) await patch("pessoal", e.id, { status: "pago" });
+      }
+      return save("finclient", "_config", Object.assign({}, c, { [key]: paga }));
+    }
     if (d.paytoggle) { ev.stopPropagation(); const e = S.fin.find((x) => x.id === d.paytoggle); return patch("fin", e.id, { status: e.status === "pago" ? "pendente" : "pago" }); }
     if (d.finrow) return editFin(S.fin.find((x) => x.id === d.finrow));
     if (d.rec) return editRec(S.finrec.find((x) => x.id === d.rec));
@@ -2486,7 +2503,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
         const id = r.id + "_" + m;
         if (!recActive(r, m) || S.fin.some((e) => e.id === id)) continue;
         const k = parcelaNo(r, m);
-        await save("fin", id, { pay: r.pay || "", desc: r.desc + (k ? " (" + k + "/" + r.parcelas + ")" : ""), kind: r.kind, amount: r.amount, clientId: r.clientId || "", partner: r.partner || "", cat: r.kind === "receber" ? "" : catOf(r), date: m + "-" + pad(Math.min(Number(r.day) || 1, last)), status: "pendente", nf: false, recId: r.id, abat: r.kind === "receber" ? (r.abat || "") : "", abatMotivo: r.kind === "receber" ? (r.abatMotivo || "") : "" });
+        await save("fin", id, { pay: r.pay || "", desc: r.desc + (k ? " (" + k + "/" + r.parcelas + ")" : ""), kind: r.kind, amount: r.amount, clientId: r.clientId || "", partner: r.partner || "", cat: r.kind === "receber" ? "" : catOf(r), date: m + "-" + pad(Math.min(Number(r.day) || 1, last)), status: r.kind !== "receber" && isCard(r.pay) ? "pago" : "pendente", nf: false, recId: r.id, abat: r.kind === "receber" ? (r.abat || "") : "", abatMotivo: r.kind === "receber" ? (r.abatMotivo || "") : "" });
       }
     }
     if (d.genprec) {
@@ -2668,8 +2685,8 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const m = AJ.msgs[i]; const g = m && ajGastos(m.text); if (!g || !g.list || m.lancado) return;
     let ok = 0;
     for (const x of g.list) {
-      const r = x.nexo ? await save("fin", null, { desc: x.desc, kind: "gasto", cat: x.cat, amount: x.amount, date: x.date, status: "pago", pay: "", clientId: "", partner: "", nf: false, origem: "print" })
-        : await save("pessoal", null, { desc: x.desc, cat: x.cat, amount: x.amount, date: x.date, status: "pago", pay: "", origem: "print" });
+      const r = x.nexo ? await save("fin", null, { desc: x.desc, kind: "gasto", cat: x.cat, amount: x.amount, date: x.date, status: "pago", pay: "", clientId: "", partner: "", nf: false, fonte: "print" })
+        : await save("pessoal", null, { desc: x.desc, cat: x.cat, amount: x.amount, date: x.date, status: "pago", pay: "", fonte: "print" });
       if (r) ok++;
     }
     m.lancado = ok === g.list.length; ajSave(); ajDraw();
