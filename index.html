@@ -901,12 +901,17 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       { type: "row", fields: [{ id: "date", label: "Vencimento", type: "date", required: true }, { id: "status", label: "Situação", type: "select", options: [["pendente", "Pendente"], ["pago", "Pago / recebido"]] }] },
       { type: "row", fields: [{ id: "cat", label: "Categoria (para saídas)", type: "select", options: CAT_OUT }, { id: "pay", label: "Forma de pagamento", type: "select", options: PAY }] },
       { id: "clientId", label: "Cliente", type: "select", options: [["", "Nenhum"]].concat(clientOpts()) },
-      { id: "partner", label: "Para quem pagou (se for saída)", ph: "Ex.: Vitor, Maju, Canva, contador" },
+      { id: "partner", label: "Para quem pagou / de quem veio", ph: "Ex.: Vitor, Maju, Canva · ou Bravun (parceria)" },
+      { id: "avulso", label: "Entrada avulsa (comissão, parceria ou job único, fora dos clientes fixos)", type: "check" },
       { type: "row", fields: [{ id: "abat", label: "Descontado do valor (R$, para entradas)", type: "number", ph: "Ex.: 900" }, { id: "abatMotivo", label: "Motivo do desconto", ph: "Ex.: abate a dívida com a Dra. Nayara" }] },
       { id: "nf", label: "Nota fiscal emitida (para entradas)", type: "check" },
       { id: "notes", label: "Observações", type: "textarea" },
-    ], e, async (v) => { const data = Object.assign({}, e, v); delete data.id; if (data.kind === "receber") data.cat = ""; return save("fin", e.id, data); },
-    e.id ? () => del("fin", e.id) : null);
+    ], e, async (v) => {
+      const data = Object.assign({}, e, v); delete data.id; if (data.kind === "receber") data.cat = "";
+      const id = e.id || "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const ok = await save("fin", id, data); if (ok) await syncInvest(Object.assign({ id }, data), data.status === "pago"); return ok;
+    },
+    e.id ? async () => { await del("fin", e.id); await syncInvest(e, false); } : null);
   }
 
   function editBrand(cid) {
@@ -2073,6 +2078,20 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   const abatOf = (e) => e.kind === "receber" ? Math.min(Number(e.abat) || 0, amt(e)) : 0;
   const cashOf = (e) => amt(e) - abatOf(e);
   const cashSum = (list) => list.reduce((s, e) => s + cashOf(e), 0);
+  // Cliente cujo pagamento vai todo para o investimento pessoal (padrão: Dra. Carolina → Caixinha Nubank)
+  const invCfg = () => { const c = finCfg(); return { cli: c.investeCliente === undefined || c.investeCliente === null ? "carol" : c.investeCliente, onde: c.investeOnde || "Caixinha Nubank" }; };
+  async function syncInvest(e, pago) {
+    const { cli, onde } = invCfg();
+    if (!e || !e.id || e.kind !== "receber" || !cli || e.clientId !== cli) return;
+    const id = "inv-" + e.id, v = cashOf(e);
+    if (pago && v > 0) {
+      await save("fin", id, { desc: "Retirada para " + onde + " (" + cname(cli) + ")", kind: "pagar", cat: "prolabore", amount: v, date: e.date, status: "pago", pay: "pix", partner: "Luiza", clientId: "", nf: false, autoDe: e.id });
+      await save("pessoal", id, { desc: onde + " · " + cname(cli), cat: "reserva", amount: v, date: e.date, status: "pago", pay: "pix", autoDe: e.id, caixinha: onde });
+    } else {
+      if (S.fin.some((x) => x.id === id)) await del("fin", id);
+      if (S.pessoal.some((x) => x.id === id)) await del("pessoal", id);
+    }
+  }
   // Categoria de uma saída: a escolhida no lançamento ou deduzida dos lançamentos antigos
   function catOf(e) {
     if (e.kind === "receber") return "receita";
@@ -2090,7 +2109,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const items = S.fin.filter((e) => monthOf(e.date) === m);
     const ins = items.filter((e) => e.kind === "receber"), outs = items.filter((e) => e.kind !== "receber");
     const custos = outs.filter((e) => catOf(e) !== "prolabore");
-    return { items, ins, outs, custos, fat: sumOf(ins), fatPago: sumOf(ins.filter((e) => e.status === "pago")), cashPago: cashSum(ins.filter((e) => e.status === "pago")), abatPago: sumOf(ins.filter((e) => e.status === "pago").map((e) => ({ amount: abatOf(e) }))), abat: sumOf(ins.map((e) => ({ amount: abatOf(e) }))), custo: sumOf(custos), custoPago: sumOf(custos.filter((e) => e.status === "pago")),
+    return { items, ins, outs, custos, fat: sumOf(ins), fatPago: sumOf(ins.filter((e) => e.status === "pago")), cashPago: cashSum(ins.filter((e) => e.status === "pago")), avulso: sumOf(ins.filter((e) => e.avulso)), abatPago: sumOf(ins.filter((e) => e.status === "pago").map((e) => ({ amount: abatOf(e) }))), abat: sumOf(ins.map((e) => ({ amount: abatOf(e) }))), custo: sumOf(custos), custoPago: sumOf(custos.filter((e) => e.status === "pago")),
       prolabore: sumOf(outs.filter((e) => catOf(e) === "prolabore")), invest: sumOf(outs.filter((e) => catOf(e) === "investimento")) };
   }
   // Lançamentos repetidos no mês: mesma descrição (sem o "(1/12)") e mesmo valor
@@ -2141,7 +2160,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   function finRow(e) {
     const c = catOf(e), isIn = e.kind === "receber";
     return '<tr class="click" data-finrow="' + e.id + '"><td>' + dShort(e.date) + "</td><td>" + esc(e.desc) + (e.partner ? '<div class="muted" style="font-size:12px">' + esc(e.partner) + "</div>" : "") + "</td><td>" +
-      (isIn ? '<span class="pill ok">Entrada</span>' : '<span class="pill" style="color:' + CAT_COLOR[c] + '">' + esc((CAT_OUT_N[c] || "Outros").split(" (")[0]) + "</span>") + "</td><td>" + esc(e.clientId ? cname(e.clientId) : "") + "</td><td>" +
+      (isIn ? '<span class="pill ok">' + (e.avulso ? "Avulso" : "Entrada") + "</span>" : '<span class="pill" style="color:' + CAT_COLOR[c] + '">' + esc((CAT_OUT_N[c] || "Outros").split(" (")[0]) + "</span>") + "</td><td>" + esc(e.clientId ? cname(e.clientId) : "") + "</td><td>" +
       (isIn ? (e.nf ? '<span class="pill ok">emitida</span>' : '<span class="pill warn">emitir</span>') : "") + '</td><td class="num ' + (isIn ? "in" : "out") + '">' + (isIn ? "+ " : "− ") + brl(isIn ? cashOf(e) : e.amount) + (abatOf(e) ? '<div class="muted" style="font-size:11px">contrato ' + brl(e.amount) + " − " + brl(abatOf(e)) + (e.abatMotivo ? " (" + esc(e.abatMotivo) + ")" : "") + "</div>" : "") + "</td><td>" +
       '<button type="button" class="pill ' + (e.status === "pago" ? "ok" : "warn") + '" data-paytoggle="' + e.id + '" style="border:0">' + (e.status === "pago" ? (isIn ? "recebido" : "pago") : "pendente") + "</button></td></tr>";
   }
@@ -2168,7 +2187,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       const flowList = f.items.length ? '<ul class="flow-list">' + f.items.slice().sort(byDate).map((e) => {
         const isIn = e.kind === "receber", pago = e.status === "pago"; run += isIn ? cashOf(e) : -amt(e);
         return '<li class="flow' + (pago ? " done" : "") + '"><button type="button" class="pill ' + (pago ? "ok" : "warn") + '" data-paytoggle="' + e.id + '" style="border:0">' + (pago ? (isIn ? "recebido" : "pago") : (isIn ? "a receber" : "a pagar")) + '</button><span class="fd">' + dShort(e.date) + '</span><button type="button" class="ft" data-finrow="' + e.id + '">' + esc(e.desc) +
-          '<span class="fs">' + esc([e.clientId ? cname(e.clientId) : e.partner, isIn ? "" : (CAT_OUT_N[catOf(e)] || "").split(" (")[0], isCard(e.pay) ? PAY_N[e.pay] : ""].filter(Boolean).join(" · ")) + '</span></button><span class="num ' + (isIn ? "in" : "out") + '">' + (isIn ? "+ " : "− ") + brl(isIn ? cashOf(e) : e.amount) + (abatOf(e) ? '<div class="muted" style="font-size:11px">de ' + brl(e.amount) + "</div>" : "") + '</span><span class="num run" title="saldo previsto">' + brl(run) + "</span></li>";
+          '<span class="fs">' + esc([e.clientId ? cname(e.clientId) : e.partner, isIn ? (e.avulso ? "avulso" : "") : (CAT_OUT_N[catOf(e)] || "").split(" (")[0], isCard(e.pay) ? PAY_N[e.pay] : ""].filter(Boolean).join(" · ")) + '</span></button><span class="num ' + (isIn ? "in" : "out") + '">' + (isIn ? "+ " : "− ") + brl(isIn ? cashOf(e) : e.amount) + (abatOf(e) ? '<div class="muted" style="font-size:11px">de ' + brl(e.amount) + "</div>" : "") + '</span><span class="num run" title="saldo previsto">' + brl(run) + "</span></li>";
       }).join("") + "</ul>" : '<p class="empty">Nada lançado neste mês. Clique em Gerar agora para lançar os fixos.</p>';
       // cartões: o que cai em cada fatura e quando as parcelas acabam
       const cardItems = f.outs.filter((e) => isCard(e.pay)).map((e) => Object.assign({ origem: "Nexo" }, e))
@@ -2188,7 +2207,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       const tips = [];
       const fimCartao = CARDS.map((k) => [k, S.finrec.filter((r) => r.pay === k && Number(r.parcelas) > 0 && r.inicio && parcelaFim(r) >= m).map(parcelaFim).sort().pop()]).filter((x) => x[1]);
       if (fimCartao.length) tips.push(["acc", "Para juntar as assinaturas num cartão só: " + fimCartao.map(([k, fm]) => PAY_N[k] + " fica sem parcelas depois de " + mesCurto(fm)).join("; ") + ". Aí é só trocar a forma de pagamento das assinaturas em Custos fixos."]);
-      const byClient = {}; f.ins.forEach((e) => { if (e.clientId) byClient[e.clientId] = (byClient[e.clientId] || 0) + amt(e); });
+      const byClient = {}; f.ins.forEach((e) => { if (e.clientId && !e.avulso) byClient[e.clientId] = (byClient[e.clientId] || 0) + amt(e); });
       const top = Object.entries(byClient).sort((a, b) => b[1] - a[1])[0];
       if (top && f.fat && top[1] / f.fat >= 0.4) tips.push(["warn", cname(top[0]) + " é " + Math.round(top[1] / f.fat * 100) + "% do faturamento do mês. Vale fechar mais 1 ou 2 contratos para não depender de um cliente só."]);
       const semNf = f.ins.filter((e) => !e.nf && e.date <= today());
@@ -2206,7 +2225,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       const plBtn = sobra > 0 ? '<button type="button" class="btn" data-prolabore="' + sobra + '">Tirar pró-labore</button>' : "";
       return finHead("Financeiro", "Quanto entrou, quanto saiu, para onde foi e o que sobrou.", plBtn + '<button type="button" class="btn" data-fincfg="1">Configurar</button>' + newBtn) + genBar +
         '<div class="grid">' +
-        '<section class="panel c3"><div class="k">Faturamento do mês</div><div class="big">' + brl(f.fat) + '</div><div class="muted">Lucro previsto ' + brl(lucro) + " · margem " + margem + "%</div></section>" +
+        '<section class="panel c3"><div class="k">Faturamento do mês</div><div class="big">' + brl(f.fat) + '</div><div class="muted">' + (f.avulso ? "inclui " + brl(f.avulso) + " avulso · " : "") + "Lucro previsto " + brl(lucro) + " · margem " + margem + "%</div></section>" +
         '<section class="panel c3"><div class="k">Entrou até agora</div><div class="big in">' + brl(f.cashPago) + '</div><div class="muted">' + (f.abatPago ? "Contratos já pagos: " + brl(f.fatPago) + " (" + brl(f.abatPago) + " descontados) · " : "") + (f.fat - f.fatPago > 0 ? "Falta " + brl(f.fat - f.fatPago) + (prox ? " · próximo: " + esc(prox.clientId ? cname(prox.clientId) : prox.desc) + " " + dShort(prox.date) : "") : (f.fat ? "Todos os clientes pagaram" : "Nada a receber")) + "</div></section>" +
         '<section class="panel c3"><div class="k">Saiu até agora</div><div class="big out">' + brl(saiuPago) + '</div><div class="muted">Previsto no mês: ' + brl(sumOf(f.outs)) + "</div></section>" +
         '<section class="panel dark c3"><div class="k">Em caixa agora</div><div class="big">' + brl(f.cashPago - saiuPago) + '</div><div class="muted">' + (imp == null ? "Entrou menos o que já saiu" : "Guarde " + brl(imp) + " para impostos (" + cfg.impostoPct + "%)") + "</div></section>" +
@@ -2221,7 +2240,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       const FL = { todos: () => true, entradas: (e) => e.kind === "receber", saidas: (e) => e.kind !== "receber", pendentes: (e) => e.status !== "pago", pagos: (e) => e.status === "pago" };
       const rows = f.items.filter(FL[flt] || FL.todos).sort(byDate);
       const tot = sumOf(rows.filter((e) => e.kind === "receber")) - sumOf(rows.filter((e) => e.kind !== "receber"));
-      return finHead("Lançamentos", "Todas as entradas e saídas do mês. Clique na situação para marcar como pago ou recebido.", '<button type="button" class="btn" data-newcat="transporte">+ Uber / transporte</button>' + newBtn) + genBar +
+      return finHead("Lançamentos", "Todas as entradas e saídas do mês. Clique na situação para marcar como pago ou recebido.", '<button type="button" class="btn" data-newcat="transporte">+ Uber / transporte</button><button type="button" class="btn" data-newavulso="1">+ Entrada avulsa</button>' + newBtn) + genBar +
         '<div class="toolbar"><div class="seg finseg" style="margin:0">' + [["todos", "Todos"], ["entradas", "Entradas"], ["saidas", "Saídas"], ["pendentes", "Pendentes"], ["pagos", "Já pagos e recebidos"]].map(([k, l]) => '<button type="button" data-finfilter="' + k + '" aria-pressed="' + (flt === k) + '">' + l + "</button>").join("") + '</div><span class="muted">' + rows.length + " lançamento" + (rows.length === 1 ? "" : "s") + " · saldo " + brl(tot) + "</span></div>" +
         '<section class="panel">' + finTable(rows, "Nenhum lançamento neste filtro.") + "</section>";
     }
@@ -2262,6 +2281,18 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   }
 
   // ---------- financeiro pessoal ----------
+  function caixinhaHtml() {
+    const { cli, onde } = invCfg(), m = S.finMonth, y = m.slice(0, 4), cfg = finCfg();
+    const all = S.pessoal.filter((e) => e.caixinha === onde || (e.cat === "reserva" && (e.desc || "").toLowerCase().includes(onde.toLowerCase())));
+    if (!all.length && !cli) return "";
+    const tot = sumOf(all), mes = sumOf(all.filter((e) => monthOf(e.date) === m)), ano = sumOf(all.filter((e) => (e.date || "").startsWith(y)));
+    const saldo = Number(cfg.caixinhaSaldo) || 0;
+    const prox = cli ? S.fin.filter((e) => e.kind === "receber" && e.clientId === cli && e.status !== "pago").sort(byDate)[0] : null;
+    return '<section class="panel c12"><div class="ph"><h2>' + esc(onde) + '</h2><button type="button" class="btn ghost" data-fincfg="1">Ajustar</button></div>' +
+      '<div class="grid" style="gap:12px"><div class="c3"><div class="k">Neste mês</div><div class="big in">' + brl(mes) + '</div></div><div class="c3"><div class="k">Em ' + y + '</div><div class="big">' + brl(ano) + '</div></div><div class="c3"><div class="k">Total aplicado</div><div class="big">' + brl(tot) + "</div></div>" +
+      '<div class="c3"><div class="k">Saldo no app</div><div class="big">' + (saldo ? brl(saldo) : "—") + '</div><div class="muted">' + (saldo ? (saldo - tot >= 0 ? "rendeu " : "diferença ") + brl(saldo - tot) : "informe em Ajustar para ver o rendimento") + "</div></div></div>" +
+      '<p class="muted" style="margin:10px 0 0">' + (cli ? "Todo pagamento de " + esc(cname(cli)) + " marcado como recebido vem para cá sozinho." + (prox ? " Próximo: " + brl(cashOf(prox)) + " em " + dShort(prox.date) + "." : "") : "Escolha em Ajustar qual cliente vai para o investimento.") + "</p></section>";
+  }
   function vPessoal() {
     const m = S.finMonth, cfg = finCfg();
     const list = S.pessoal.filter((e) => monthOf(e.date) === m).sort(byDate);
@@ -2295,7 +2326,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       '<section class="panel c6"><div class="ph"><h2>Reserva de emergência</h2><button type="button" class="btn ghost" data-fincfg="1">Ajustar</button></div>' +
         (meta ? '<div class="prog" style="--p:' + Math.min(100, Math.round(atual / meta * 100)) + '%"><i></i></div><div class="muted">' + brl(atual) + " de " + brl(meta) + " (" + Math.round(atual / meta * 100) + "%)" + (Number(cfg.reservaMeta) ? "" : " · meta sugerida: 6 meses das suas contas fixas") + "</div>" : '<p class="empty">Cadastre suas contas fixas para a central sugerir a meta (6 meses de custo de vida).</p>') +
         '<div class="k" style="margin-top:8px">Contas fixas pessoais · ' + brl(fixos) + "/mês</div>" + '<ul class="list">' + (S.pessoalrec.length ? S.pessoalrec.map((r) => '<li><button type="button" class="row" data-pesrec="' + r.id + '"><span class="pill">dia ' + esc(r.day) + '</span><span class="t">' + esc(r.desc) + '<div class="s">' + esc(PES_CAT_N[r.cat] || "") + "</div></span><span>" + brl(r.amount) + "</span></button></li>").join("") : '<li class="empty">Nenhuma conta fixa.</li>') + "</ul></section>" +
-      limitesHtml +
+      caixinhaHtml() + limitesHtml +
       '<section class="panel c12"><div class="ph"><h2>Lançamentos do mês</h2></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th></tr></thead><tbody>' +
         (daNexo.map((e) => '<tr><td>' + dShort(e.date) + "</td><td>" + esc(e.desc) + ' <span class="muted">(da Nexo)</span></td><td>Pró-labore</td><td class="num in">+ ' + brl(e.amount) + "</td><td>" + (e.status === "pago" ? '<span class="pill ok">recebido</span>' : '<span class="pill warn">pendente</span>') + "</td></tr>").join("") +
         (list.length ? list.map(row).join("") : (daNexo.length ? "" : '<tr><td colspan="5" class="empty">Nenhum lançamento pessoal neste mês.</td></tr>'))) + "</tbody></table></div></section></div>" +
@@ -2320,11 +2351,14 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     ], r, async (v) => { const data = Object.assign({}, r, v); delete data.id; return save("pessoalrec", r.id || uid("pr"), data); }, r.id ? () => del("pessoalrec", r.id) : null);
   }
   function editFinCfg() {
-    const c = finCfg();
+    const c = Object.assign({}, finCfg()); if (c.investeCliente === undefined) c.investeCliente = invCfg().cli; if (!c.investeOnde) c.investeOnde = invCfg().onde;
     openDrawer("Configurar financeiro", [
       { type: "row", fields: [{ id: "impostoPct", label: "% de imposto sobre o faturamento", type: "number", ph: "Ex.: 6" }, { id: "proLabore", label: "Pró-labore fixo (R$)", type: "number" }] },
       { type: "row", fields: [{ id: "reservaMeta", label: "Meta da reserva de emergência (R$)", type: "number", ph: "vazio = 6 meses das contas fixas" }, { id: "reservaAtual", label: "Quanto já tem guardado (R$)", type: "number" }] },
       { type: "row", fields: [{ id: "limMercado", label: "Limite de mercado por mês (R$)", type: "number", ph: "800" }, { id: "limComerFora", label: "Limite de comer fora por mês (R$)", type: "number", ph: "Ex.: 300" }] },
+      { type: "html", html: '<p class="note" style="margin:4px 0 0">Investimento pessoal: quando o pagamento deste cliente for marcado como recebido, a central lança sozinha a retirada da Nexo e o depósito na caixinha, no seu Pessoal.</p>' },
+      { type: "row", fields: [{ id: "investeCliente", label: "Cliente que vai todo para investir", type: "select", options: [["", "Nenhum"]].concat(clientOpts()) }, { id: "investeOnde", label: "Onde investe", ph: "Caixinha Nubank" }] },
+      { id: "caixinhaSaldo", label: "Saldo atual da caixinha no app (R$, opcional: mostra quanto rendeu)", type: "number" },
       { type: "html", html: '<p class="note" style="margin:4px 0 0">Cartões: dia de vencimento e limite. Vazio usa o padrão (Mercado Pago dia 7 · R$ 500, Caixa dia 28 · R$ 1.500, Renner dia 20 · R$ 600).</p>' },
       { type: "row", fields: [{ id: "dia_mp", label: "Mercado Pago · vence dia", type: "number" }, { id: "lim_mp", label: "Mercado Pago · limite (R$)", type: "number" }] },
       { type: "row", fields: [{ id: "dia_caixa", label: "Caixa · vence dia", type: "number" }, { id: "lim_caixa", label: "Caixa · limite (R$)", type: "number" }] },
@@ -2380,7 +2414,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   function go(view) { S.view = view; S.err = ""; try { localStorage.setItem("nexo-view2", view); } catch (e) {} render(); window.scrollTo(0, 0); }
 
   document.addEventListener("click", async (ev) => {
-    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-fatura],[data-prolabore],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
+    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newavulso],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-fatura],[data-prolabore],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
     if (!el || el.closest("dialog")) return;
     const d = el.dataset;
     if (d.demwho) { S.demWho = d.demwho; return render(); }
@@ -2400,6 +2434,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     if (d.barcat) { S.barOpen = S.barOpen === d.barcat ? null : d.barcat; return render(); }
     if (d.fincfg) return editFinCfg();
     if (d.newrec) return editRec(null, { kind: "pagar", cat: d.newrec, partner: d.partner || "", day: 5 });
+    if (d.newavulso) return editFin(null, { kind: "receber", avulso: true, status: "pago", date: today().slice(0, 7) === S.finMonth ? today() : S.finMonth + "-05", desc: "Comissão" });
     if (d.newcat) return editFin(null, Object.assign({ kind: d.newcat === "investimento" ? "investimento" : "gasto", cat: d.newcat, status: "pago" }, d.newcat === "transporte" ? { desc: "Uber", date: today(), pay: "renner" } : {}));
     if (d.newnota) return editNota();
     if (d.nota) return editNota(S.findocs.find((x) => x.id === d.nota));
@@ -2494,7 +2529,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       }
       return save("finclient", "_config", Object.assign({}, c, { [key]: paga }));
     }
-    if (d.paytoggle) { ev.stopPropagation(); const e = S.fin.find((x) => x.id === d.paytoggle); return patch("fin", e.id, { status: e.status === "pago" ? "pendente" : "pago" }); }
+    if (d.paytoggle) { ev.stopPropagation(); const e = S.fin.find((x) => x.id === d.paytoggle); const st = e.status === "pago" ? "pendente" : "pago"; await patch("fin", e.id, { status: st }); return syncInvest(Object.assign({}, e, { status: st }), st === "pago"); }
     if (d.finrow) return editFin(S.fin.find((x) => x.id === d.finrow));
     if (d.rec) return editRec(S.finrec.find((x) => x.id === d.rec));
     if (d.genrec) {
