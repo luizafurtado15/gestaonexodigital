@@ -2119,12 +2119,13 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     return Object.values(g).filter((x) => x.length > 1);
   }
   // Repetidos "parecidos": mesmo valor e mesma primeira palavra (Claude x Claude Pro, ChatGPT x ChatGPT Plus)
-  const simKey = (e) => { const w = (e.desc || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(\d+\/\d+\)/g, "").split(/[^a-z0-9+]+/).filter((x) => x.length >= 3 && !["pro", "plus", "assinatura", "mensal", "plano"].includes(x))[0] || (e.desc || "").toLowerCase(); return w + "|" + amt(e).toFixed(2); };
+  // nome espremido (sem espaços/acentos, sem "pro/plus/premium") e só o começo: "CHAT GPT PLUS" = "ChatGPT Plus", "CAP CUT PRO" = "CapCut Pro"
+  const simKey = (e) => { const t = (e.desc || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(\d+\/\d+\)/g, "").replace(/\b(pro|plus|premium|assinatura|mensal|plano)\b/g, "").replace(/[^a-z0-9]/g, ""); return t.slice(0, 6) + "|" + amt(e).toFixed(2); };
   function dupPlan(m) {
     const groups = (list) => { const g = {}; list.forEach((e) => { const k = simKey(e); (g[k] = g[k] || []).push(e); }); return Object.values(g).filter((x) => x.length > 1); };
     const rank = (e) => (String(e.id).startsWith("rec-") ? 4 : 0) + (isCard(e.pay) ? 2 : 0) + (e.cat ? 1 : 0);
     const recDel = [], recKeep = [];
-    groups(S.finrec.filter((r) => r.kind !== "receber")).forEach((g) => { const s2 = g.slice().sort((a, b) => rank(b) - rank(a)); recKeep.push(s2[0]); recDel.push(...s2.slice(1)); });
+    groups(S.finrec.filter((r) => r.kind !== "receber")).filter((g) => g.some((r) => catOf(r) === "ferramentas")).forEach((g) => { const s2 = g.slice().sort((a, b) => rank(b) - rank(a)); recKeep.push(s2[0]); recDel.push(...s2.slice(1)); });
     const recDelIds = new Set(recDel.map((r) => r.id)), keepIds = new Set(recKeep.map((r) => r.id));
     const outs = S.fin.filter((e) => monthOf(e.date) === m && e.kind !== "receber");
     const rankF = (e) => (keepIds.has(e.recId) ? 8 : 0) + (e.recId && !recDelIds.has(e.recId) ? 4 : 0) + (isCard(e.pay) ? 2 : 0) + (e.status === "pago" ? 1 : 0);
