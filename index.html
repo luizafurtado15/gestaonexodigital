@@ -2118,11 +2118,47 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const g = {}; list.forEach((e) => { const k = dupKey(e); (g[k] = g[k] || []).push(e); });
     return Object.values(g).filter((x) => x.length > 1);
   }
+  // Repetidos "parecidos": mesmo valor e mesma primeira palavra (Claude x Claude Pro, ChatGPT x ChatGPT Plus)
+  const simKey = (e) => { const w = (e.desc || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(\d+\/\d+\)/g, "").split(/[^a-z0-9+]+/).filter((x) => x.length >= 3 && !["pro", "plus", "assinatura", "mensal", "plano"].includes(x))[0] || (e.desc || "").toLowerCase(); return w + "|" + amt(e).toFixed(2); };
+  function dupPlan(m) {
+    const groups = (list) => { const g = {}; list.forEach((e) => { const k = simKey(e); (g[k] = g[k] || []).push(e); }); return Object.values(g).filter((x) => x.length > 1); };
+    const rank = (e) => (String(e.id).startsWith("rec-") ? 4 : 0) + (isCard(e.pay) ? 2 : 0) + (e.cat ? 1 : 0);
+    const recDel = [], recKeep = [];
+    groups(S.finrec.filter((r) => r.kind !== "receber")).forEach((g) => { const s2 = g.slice().sort((a, b) => rank(b) - rank(a)); recKeep.push(s2[0]); recDel.push(...s2.slice(1)); });
+    const recDelIds = new Set(recDel.map((r) => r.id)), keepIds = new Set(recKeep.map((r) => r.id));
+    const outs = S.fin.filter((e) => monthOf(e.date) === m && e.kind !== "receber");
+    const rankF = (e) => (keepIds.has(e.recId) ? 8 : 0) + (e.recId && !recDelIds.has(e.recId) ? 4 : 0) + (isCard(e.pay) ? 2 : 0) + (e.status === "pago" ? 1 : 0);
+    const finDel = [], finKeep = [];
+    // só junta quando um deles veio de um fixo ou é assinatura (duas corridas de Uber do mesmo valor não são repetidas)
+    groups(outs).filter((g) => g.some((e) => e.recId || catOf(e) === "ferramentas")).forEach((g) => { const s2 = g.slice().sort((a, b) => rankF(b) - rankF(a)); finKeep.push(s2[0]); finDel.push(...s2.slice(1)); });
+    return { recDel, recKeep, finDel, finKeep };
+  }
+  function limparRepetidos() {
+    const m = S.finMonth, pl = dupPlan(m);
+    if (!pl.recDel.length && !pl.finDel.length) { setErr("Não achei nada repetido neste mês."); return; }
+    const desc = (e) => esc(e.desc) + " · " + brl(e.amount) + (e.date ? " · " + dShort(e.date) : e.day ? " · dia " + e.day : "") + (isCard(e.pay) ? " · " + esc(PAY_N[e.pay]) : "");
+    const fields = [{ type: "html", html: '<p class="note" style="margin:0 0 8px">Achei itens com o mesmo valor e nome parecido. Fica o que veio dos dados do cartão; os marcados abaixo serão apagados. Desmarque o que não for repetido.</p>' }];
+    if (pl.recDel.length) {
+      fields.push({ type: "html", html: '<div class="k" style="margin:10px 0 4px">Custos fixos (senão repete todo mês)</div><p class="muted" style="margin:0 0 6px;font-size:12px">Ficam: ' + pl.recKeep.map(desc).join("; ") + "</p>" });
+      pl.recDel.forEach((r) => fields.push({ id: "del_finrec_" + r.id, label: "Apagar fixo: " + r.desc + " · R$ " + amt(r).toFixed(2).replace(".", ",") + (r.day ? " · dia " + r.day : "") + (r.pay ? " · " + PAY_N[r.pay] : ""), type: "check" }));
+    }
+    if (pl.finDel.length) {
+      fields.push({ type: "html", html: '<div class="k" style="margin:12px 0 4px">Lançamentos de ' + esc(mesCurto(m)) + '</div><p class="muted" style="margin:0 0 6px;font-size:12px">Ficam: ' + pl.finKeep.map(desc).join("; ") + "</p>" });
+      pl.finDel.forEach((e) => fields.push({ id: "del_fin_" + e.id, label: "Apagar: " + e.desc + " · R$ " + amt(e).toFixed(2).replace(".", ",") + " · " + dShort(e.date) + (e.recId ? " · do fixo" : " · lançado à mão"), type: "check" }));
+    }
+    const vals = {}; pl.recDel.forEach((r) => { vals["del_finrec_" + r.id] = true; }); pl.finDel.forEach((e) => { vals["del_fin_" + e.id] = true; });
+    openDrawer("Limpar repetidos", fields, vals, async (v) => {
+      let n = 0;
+      for (const [k, on] of Object.entries(v)) { if (!on) continue; const mm = /^del_(finrec|fin)_(.+)$/.exec(k); if (mm) { await del(mm[1], mm[2]); n++; } }
+      setErr(n ? n + " item" + (n > 1 ? "s apagados" : " apagado") + "." : "Nada apagado.");
+    });
+    const b = $("#dform button[type=submit]"); if (b) b.textContent = "Apagar os marcados";
+  }
   // Barras clicáveis: r.key + r.items abrem a lista do que foi pago naquela cor
   function barList(rows, total, attr) {
     if (!rows.length) return '<p class="empty">Nada lançado neste mês.</p>';
     attr = attr || "data-finrow";
-    const dups = new Set(dupIds(rows.flatMap((r) => r.items || [])).flat().map((e) => e.id));
+    const pl = dupPlan(S.finMonth); const dups = new Set(dupIds(rows.flatMap((r) => r.items || [])).flat().map((e) => e.id).concat(pl.finDel.map((e) => e.id), pl.finKeep.map((e) => e.id)));
     return '<div class="bars">' + rows.map((r) => {
       const open = r.items && S.barOpen === r.key;
       const det = open ? '<ul class="bardet">' + r.items.slice().sort(byDate).map((e) => '<li><button type="button" ' + attr + '="' + e.id + '"><span class="muted">' + dShort(e.date) + "</span> " + esc(e.desc) + (dups.has(e.id) ? ' <span class="pill bad">repetido?</span> <span class="muted">' + (e.recId ? "· do fixo" : "· lançado à mão") + "</span>" : "") + (isCard(e.pay) ? ' <span class="muted">· ' + esc(PAY_N[e.pay]) + "</span>" : "") + (e.status === "pago" ? "" : ' <span class="muted">· pendente</span>') + '</button><span class="num">' + brl(e.amount) + "</span></li>").join("") + "</ul>" : "";
@@ -2214,8 +2250,8 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       if (semNf.length) tips.push(["warn", semNf.length + " recebimento" + (semNf.length > 1 ? "s" : "") + " sem nota fiscal emitida. Veja em Notas do mês."]);
       const div = S.fin.filter((e) => catOf(e) === "divida"); const divTot = sumOf(div), divPago = sumOf(div.filter((e) => e.status === "pago"));
       if (divTot) tips.push(["acc", "Dívidas e acordos: " + brl(divPago) + " já pagos de " + brl(divTot) + " lançados (" + Math.round(divPago / divTot * 100) + "%). Faltam " + brl(divTot - divPago) + "."]);
-      const dg = dupIds(f.items);
-      if (dg.length) tips.push(["bad", "Parece lançado 2 vezes neste mês: " + dg.map((x) => x[0].desc.replace(/\s*\(\d+\/\d+\)$/, "") + " (" + x.length + "× " + brl(x[0].amount) + ")").join(", ") + ". Clique na categoria em \"Para onde foi o dinheiro\", abra o repetido e exclua. Se for fixo repetido, exclua também o duplicado em Custos fixos."]);
+      const dpl = dupPlan(m);
+      if (dpl.finDel.length || dpl.recDel.length) tips.push(["bad", "Achei " + (dpl.finDel.length + dpl.recDel.length) + " item(ns) repetido(s): " + dpl.finDel.concat(dpl.recDel).slice(0, 6).map((e) => esc(e.desc.replace(/\s*\(\d+\/\d+\)$/, ""))).join(", ") + (dpl.finDel.length + dpl.recDel.length > 6 ? "…" : "") + '. <button type="button" class="btn" data-limpadup="1" style="padding:2px 10px;font-size:12px">Limpar repetidos</button>', true]);
       if (f.abat) tips.push(["acc", "Descontos combinados com clientes neste mês: " + brl(f.abat) + " (" + f.ins.filter((e) => abatOf(e)).map((e) => (e.clientId ? cname(e.clientId) : e.desc) + (e.abatMotivo ? ": " + e.abatMotivo : "")).join("; ") + "). O faturamento conta o contrato cheio; o caixa conta só o dinheiro que entrou."]);
       if (!cfg.impostoPct) tips.push(["acc", "Defina a % de imposto (Simples/MEI) em Configurar: a central passa a mostrar quanto guardar de cada recebimento."]);
       if (!cfg.proLabore) tips.push(["acc", "Defina um pró-labore fixo em Configurar. Retirar sempre o mesmo valor separa o seu dinheiro do da empresa."]);
@@ -2231,9 +2267,9 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
         '<section class="panel dark c3"><div class="k">Em caixa agora</div><div class="big">' + brl(f.cashPago - saiuPago) + '</div><div class="muted">' + (imp == null ? "Entrou menos o que já saiu" : "Guarde " + brl(imp) + " para impostos (" + cfg.impostoPct + "%)") + "</div></section>" +
         '<section class="panel c7"><div class="ph"><h2>Agenda do mês</h2><span class="k">clique para marcar pago</span></div>' + flowList + "</section>" +
         '<section class="panel c5"><div class="ph"><h2>Nos cartões</h2><span class="k">Nexo + pessoal</span></div>' + cardsHtml + "</section>" +
-        '<section class="panel c6"><div class="ph"><h2>Para onde foi o dinheiro</h2><span class="k">custos por categoria</span></div>' + barList(cats, f.custo) + '<p class="muted" style="font-size:12px;margin:10px 0 0">Clique numa categoria para ver o que foi pago.</p></section>' +
+        '<section class="panel c6"><div class="ph"><h2>Para onde foi o dinheiro</h2><span class="k">custos por categoria</span></div>' + barList(cats, f.custo) + '<p class="muted" style="font-size:12px;margin:10px 0 0">Clique numa categoria para ver o que foi pago.' + (dpl.finDel.length || dpl.recDel.length ? ' <button type="button" class="btn" data-limpadup="1" style="padding:2px 10px;font-size:12px">Limpar repetidos</button>' : "") + "</p></section>" +
         '<section class="panel c6"><div class="ph"><h2>Últimos 6 meses</h2></div>' + trendSvg(m) + "</section>" +
-        '<section class="panel c12"><div class="ph"><h2>Pontos de atenção</h2></div><ul class="list">' + (tips.length ? tips.map(([cls, t]) => '<li class="row" style="grid-template-columns:auto 1fr"><span class="pill ' + cls + '">●</span><span class="t" style="font-weight:500">' + esc(t) + "</span></li>").join("") : '<li class="empty">Tudo em dia.</li>') + "</ul></section></div>";
+        '<section class="panel c12"><div class="ph"><h2>Pontos de atenção</h2></div><ul class="list">' + (tips.length ? tips.map(([cls, t, raw]) => '<li class="row" style="grid-template-columns:auto 1fr"><span class="pill ' + cls + '">●</span><span class="t" style="font-weight:500">' + (raw ? t : esc(t)) + "</span></li>").join("") : '<li class="empty">Tudo em dia.</li>') + "</ul></section></div>";
     }
     if (tab === "lanc") {
       const flt = S.finFilter || "todos";
@@ -2414,7 +2450,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   function go(view) { S.view = view; S.err = ""; try { localStorage.setItem("nexo-view2", view); } catch (e) {} render(); window.scrollTo(0, 0); }
 
   document.addEventListener("click", async (ev) => {
-    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newavulso],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-fatura],[data-prolabore],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
+    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newavulso],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-fatura],[data-prolabore],[data-limpadup],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
     if (!el || el.closest("dialog")) return;
     const d = el.dataset;
     if (d.demwho) { S.demWho = d.demwho; return render(); }
@@ -2516,6 +2552,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     if (d.mode) { S.mode = d.mode; try { localStorage.setItem("nexo-mode-q", d.mode); } catch (e) {} return render(); }
     if (d.cal) { S.calMonth = addMonth(S.calMonth, Number(d.cal)); return render(); }
     if (d.fin) { S.finMonth = addMonth(S.finMonth, Number(d.fin)); return render(); }
+    if (d.limpadup) return limparRepetidos();
     if (d.prolabore) {
       const imp = finCfg().impostoPct ? Math.round(monthFin(S.finMonth).fat * Number(finCfg().impostoPct)) / 100 : 0;
       const v = Math.max(0, Math.round((Number(d.prolabore) - imp) * 100) / 100);
