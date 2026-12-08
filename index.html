@@ -677,21 +677,31 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     p = p || Object.assign({ status: "pauta", format: "Post", owner: "Luiza", clientId: S.filter !== "all" ? S.filter : (S.clients[0] || {}).id }, preset || {});
     const pid = p.id || uid("p"); S.pm = { pid, p, media: (p.media || []).slice(), dest: {}, now: false, nowAsk: false };
     (p.destinos || []).forEach((d, i) => { S.pm.dest[d.igId] = { on: true, caption: d.caption || "", media: (d.media || []).slice() }; });
+    const rd = (k) => (p.redes && p.redes[k]) || {};
+    const vals = Object.assign({}, p, { rTk: rd("tiktok").st || "", rTkL: rd("tiktok").link || "", rYt: rd("youtube").st || "", rYtL: rd("youtube").link || "" });
+    const jaSaiu = p.status === "publicado"; // sem esta opção, salvar um post publicado o devolvia para Pauta
     openDrawer(p.id ? "Conteúdo" : "Novo conteúdo", [
       { id: "title", label: "Título / pauta", required: true, ph: "Ex.: 3 erros ao pedir o auxílio-acidente" },
       { type: "row", fields: [{ id: "clientId", label: "Cliente", type: "select", options: clientOpts() }, { id: "format", label: "Formato", type: "select", options: FORMATS }] },
       { type: "html", html: '<div class="field"><label>Publicar em</label><div id="dest-slot"></div></div>' },
       { type: "html", html: '<div class="pubnow"><button type="button" class="btn" id="pub-now">Publicar agora</button><span class="muted">Para urgências: sai em até 2 minutos, sem esperar o horário.</span></div>' },
       { type: "row", fields: [{ id: "date", label: "Data de postagem", type: "date" }, { id: "time", label: "Horário", type: "time" }] },
-      { type: "row", fields: [{ id: "status", label: "Etapa", type: "select", options: ST }, { id: "owner", label: "Responsável", type: "select", options: PEOPLE }] },
+      { type: "row", fields: [{ id: "status", label: "Etapa", type: "select", options: jaSaiu ? ST.concat([["publicado", "Publicado"]]) : ST }, { id: "owner", label: "Responsável", type: "select", options: PEOPLE }] },
       { id: "caption", label: "Legenda", type: "textarea", ph: "Texto que vai no post" },
       { type: "html", html: '<div class="field"><label>Mídia para publicar</label><div id="media-slot"></div></div><div class="field"><label>Prévia estilo Instagram</label><div id="ig-slot"></div></div>' },
       { id: "script", label: "Roteiro / texto das telas", type: "textarea", ph: "Roteiro do vídeo ou texto de cada tela do carrossel" },
       { id: "refs", label: "Referências", type: "textarea", ph: "Links de referência do nicho" },
-      { id: "link", label: "Link da entrega no Drive (arte ou vídeo final)", type: "url", ph: "https://" },
+      { id: "link", label: "Link da entrega no Drive (arte ou vídeo final)", type: /\s/.test(String(p.link || "").trim()) ? "text" : "url", ph: "https://" },
       { id: "feedback", label: "Retorno do cliente", type: "textarea" },
-    ], p, async (v) => {
+      { type: "html", html: '<div class="k" style="margin:12px 0 4px">Onde saiu</div><div style="margin-bottom:8px">Instagram: ' + igCell(p) + '</div><p class="note">TikTok e YouTube são programados fora da central. Aqui é só o registro.</p>' },
+      { type: "row", fields: [{ id: "rTk", label: "TikTok", type: "select", options: REDE_ST }, { id: "rTkL", label: "Link no TikTok (opcional)", type: "url", ph: "https://" }] },
+      { type: "row", fields: [{ id: "rYt", label: "YouTube Shorts", type: "select", options: REDE_ST }, { id: "rYtL", label: "Link no YouTube (opcional)", type: "url", ph: "https://" }] },
+    ], vals, async (v) => {
       const data = Object.assign({}, p, v); delete data.id;
+      const mkR = (st, link) => (link ? { st: "postado", link } : st ? { st } : null);
+      const tk = mkR(v.rTk, v.rTkL), yt = mkR(v.rYt, v.rYtL);
+      ["rTk", "rTkL", "rYt", "rYtL"].forEach((k) => delete data[k]);
+      if (p.redes || tk || yt) data.redes = { tiktok: tk, youtube: yt };
       data.media = S.pm.media;
       data.destinos = chosenDest(data.clientId);
       if (S.pm.now) { const d = new Date(); Object.assign(data, { status: "agendado", publicarAgora: true, date: iso(d), time: pad(d.getHours()) + ":" + pad(d.getMinutes()) }); }
@@ -1105,7 +1115,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     return '<button type="button" class="card qcard" draggable="true" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '">' + thumb +
       '<span class="cl"><span class="dot"></span>' + esc(cname(p.clientId)) + "</span>" +
       '<span class="ct">' + esc(p.title || "Sem título") + '</span><span class="cm">' + fmtTag(p.format) +
-      (p.date ? "<span>" + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (isOld(p.date) ? '<span class="pill warn">do mês passado</span>' : "") + "</span></button>";
+      (p.date ? "<span>" + dShort(p.date) + (p.time ? " · " + esc(p.time) : "") + "</span>" : "") + (p.owner ? "<span>· " + esc(p.owner) + "</span>" : "") + (isOld(p.date) ? '<span class="pill warn">do mês passado</span>' : "") + redeTags(p) + "</span></button>";
   }
   function vQuadro() {
     S.qmore = S.qmore || new Set();
@@ -1139,8 +1149,50 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     return monthNav + band + '<div class="kanban-wrap"><div class="kanban">' + cols + "</div></div>";
   }
 
+  // Onde saiu: Instagram vem do robô; TikTok e YouTube são marcados por vocês (programados fora da central)
+  const REDES = [["tiktok", "TikTok"], ["youtube", "YouTube"]];
+  const REDE_ST = [["", "Não vai"], ["programado", "Programado"], ["postado", "Postado"]];
+  const okUrl = (u) => /^https:\/\/\S+$/.test(String(u || ""));
+  const jaPassou = (p) => !!p.date && new Date(p.date + "T" + (p.time || "23:59")) <= new Date();
+  const redeSt = (p, k) => ((p.redes && p.redes[k]) || {}).st || "";
+  function igInfo(p) {
+    const r = p.robo || {}, feitos = Object.entries(r.feitos || {});
+    const nome = (id) => { const d = (p.destinos || []).concat(profilesOf(p.clientId)).find((x) => x.igId === id); return d && d.handle ? "@" + d.handle : "Instagram"; };
+    let links = feitos.map(([id, u]) => ({ nome: nome(id), url: okUrl(u) ? u : "" }));
+    if (!links.length && p.status === "publicado") { const us = String(p.link || "").split(/\s+·\s+/).filter((u) => /instagram\.com/.test(u) && okUrl(u)); links = us.length ? us.map((u) => ({ nome: "Instagram", url: u })) : [{ nome: "Instagram", url: "" }]; }
+    const prob = p.status === "agendado" && (r.estado === "falhou" || r.estado === "atrasado" || r.estado === "manual");
+    return { links, prob, prog: p.status === "agendado" && !prob };
+  }
+  function igCell(p) {
+    const i = igInfo(p);
+    return i.links.map((l) => l.url ? '<a class="pill ok" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.nome) + " ↗</a>" : '<span class="pill ok">' + esc(l.nome) + " · postado</span>").join(" ") + (i.prob ? ' <span class="pill bad">não saiu</span>' : i.prog ? ' <span class="pill acc">programado</span>' : "") || '<span class="muted">—</span>';
+  }
+  function redeTags(p) {
+    const t = [], i = igInfo(p);
+    if (i.links.length) t.push('<span class="pill ok">Instagram</span>');
+    REDES.forEach(([k, l]) => { const st = redeSt(p, k); if (st) t.push('<span class="pill ' + (st === "postado" ? "ok" : jaPassou(p) ? "warn" : "acc") + '">' + l + (st === "postado" ? "" : jaPassou(p) ? " · confirmar" : " · programado") + "</span>"); });
+    return t.join("");
+  }
+  const redeTxt = (p) => { const t = []; if (igInfo(p).links.length) t.push("Instagram"); REDES.forEach(([k, l]) => { if (redeSt(p, k) === "postado") t.push(l); }); return t.length ? " · saiu: " + t.join(", ") : ""; };
+  const redesMes = () => S.posts.filter((p) => p.date && monthOf(p.date) === S.calMonth && p.format !== "Stories" && (S.filter === "all" || p.clientId === S.filter)).sort((a, b) => (a.date + (a.time || "") < b.date + (b.time || "") ? -1 : 1));
+  function vRedes() {
+    const list = redesMes();
+    const conf = list.reduce((n, p) => n + REDES.filter(([k]) => redeSt(p, k) === "programado" && jaPassou(p)).length, 0);
+    const cell = (p, k) => {
+      const st = redeSt(p, k), link = ((p.redes && p.redes[k]) || {}).link;
+      if (st === "postado" && okUrl(link)) return '<a class="pill ok" href="' + esc(link) + '" target="_blank" rel="noopener">postado ↗</a>';
+      const [cls, tx] = st === "postado" ? ["ok", "postado"] : st === "programado" ? (jaPassou(p) ? ["warn", "confirmar"] : ["acc", "programado"]) : ["", "marcar"];
+      return '<button type="button" class="pill ' + cls + '" style="border:0;cursor:pointer" data-rede="' + p.id + "|" + k + '">' + tx + "</button>";
+    };
+    const falta = (k) => list.filter((p) => isVideoPost(p) && !redeSt(p, k) && !jaPassou(p)).length;
+    return '<div class="toolbar">' + REDES.map(([k, l]) => falta(k) ? '<button type="button" class="btn" data-redeall="' + k + '">Programei no ' + l + " (" + falta(k) + (falta(k) > 1 ? " vídeos" : " vídeo") + ")</button>" : "").join("") + (conf ? '<button type="button" class="btn primary" data-redeok="1">Confirmar ' + conf + " que já " + (conf > 1 ? "saíram" : "saiu") + "</button>" : "") + "</div>" +
+      '<section class="panel"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Conteúdo</th><th>Instagram</th><th>TikTok</th><th>YouTube</th></tr></thead><tbody>' +
+      (list.map((p) => "<tr><td>" + dShort(p.date) + (p.time ? '<div class="muted">' + esc(p.time) + "</div>" : "") + '</td><td><button type="button" data-post="' + p.id + '" style="border:0;background:none;padding:0;font:inherit;font-weight:600;color:inherit;text-align:left;cursor:pointer">' + esc(p.title || "Sem título") + '</button><div class="muted">' + esc(cname(p.clientId)) + " · " + esc(fmtLabel(p.format)) + "</div></td><td>" + igCell(p) + "</td><td>" + cell(p, "tiktok") + "</td><td>" + (isVideoPost(p) ? cell(p, "youtube") : '<span class="muted">—</span>') + "</td></tr>").join("") || '<tr><td colspan="5" class="empty">Nenhum conteúdo neste mês.</td></tr>') +
+      '</tbody></table></div><p class="note">O Instagram se preenche sozinho. No TikTok e no YouTube, clique para trocar: programado, postado ou vazio. A central não consegue ver essas redes, por isso pede a sua confirmação depois do horário.</p></section>';
+  }
+
   function vConteudo() {
-    const mode = ["quadro", "planos", "calendario", "ideias"].includes(S.mode) ? S.mode : "quadro";
+    const mode = ["quadro", "planos", "calendario", "redes", "ideias"].includes(S.mode) ? S.mode : "quadro";
     const m = S.calMonth;
     const monthNav = '<div class="toolbar"><button type="button" class="btn" data-cal="-1" aria-label="Mês anterior">←</button><h2>' + esc(capLabel(m)) + '</h2><button type="button" class="btn" data-cal="1" aria-label="Próximo mês">→</button></div>';
     let body;
@@ -1166,14 +1218,15 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
         if (i >= 35 && d.getMonth() !== mo - 1) break;
         const evs = posts.filter((p) => p.date === ds).sort((a, b) => (a.time || "") < (b.time || "") ? -1 : 1);
         cells += '<div class="day' + (d.getMonth() !== mo - 1 ? " out" : "") + (ds === t ? " today" : "") + '"><div class="dn"><b>' + d.getDate() + '</b><button type="button" class="add" data-newdate="' + ds + '" aria-label="Novo conteúdo em ' + dShort(ds) + '">+</button></div>' +
-          evs.map((p) => '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="et">' + (p.time ? esc(p.time) + " · " : "") + esc(p.title) + '</span><span class="es">' + esc(fmtLabel(p.format)) + " · " + esc(STN[stOf(p)] || "") + "</span></button>").join("") + "</div>";
+          evs.map((p) => '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(p.clientId)) + '"><span class="et">' + (p.time ? esc(p.time) + " · " : "") + esc(p.title) + '</span><span class="es">' + esc(fmtLabel(p.format)) + " · " + esc(STN[stOf(p)] || "") + redeTxt(p) + "</span></button>").join("") + "</div>";
       }
       body = monthNav + '<div class="cal-wrap"><div class="cal">' + cells + "</div></div>";
-    } else body = vIdeias();
-    const tabs = [["quadro", "Quadro"], ["planos", "Planejamentos"], ["calendario", "Calendário"], ["ideias", "Ideias extras"]];
+    } else if (mode === "redes") body = monthNav + vRedes();
+    else body = vIdeias();
+    const tabs = [["quadro", "Quadro"], ["planos", "Planejamentos"], ["calendario", "Calendário"], ["redes", "Onde saiu"], ["ideias", "Ideias extras"]];
     return '<div class="head"><div><div class="crumb">Conteúdo / ' + tabs.find((x) => x[0] === mode)[1] + '</div><h1>Calendário de <em>conteúdo</em></h1><p class="lede">Um planejamento por cliente e por mês. Abra o planejamento para ver e mover os posts.</p></div>' +
       '<div class="toolbar">' + (S.filter !== "all" && client(S.filter) ? (client(S.filter).drive ? '<a class="btn" href="' + esc(client(S.filter).drive) + '" target="_blank" rel="noopener">Abrir Drive de ' + esc(client(S.filter).name) + "</a>" : '<button type="button" class="btn" data-client="' + S.filter + '">Adicionar pasta do Drive</button>') : "") +
-      '<div class="seg">' + tabs.map(([k, l]) => '<button type="button" data-mode="' + k + '" aria-pressed="' + (mode === k) + '">' + l + "</button>").join("") + '</div><button type="button" class="btn primary" data-new="post">Novo conteúdo</button></div></div>' +
+      '<div class="seg" style="flex-wrap:wrap;max-width:100%">' + tabs.map(([k, l]) => '<button type="button" data-mode="' + k + '" aria-pressed="' + (mode === k) + '">' + l + "</button>").join("") + '</div><button type="button" class="btn primary" data-new="post">Novo conteúdo</button></div></div>' +
       filterBar() + body;
   }
 
@@ -2451,7 +2504,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   function go(view) { S.view = view; S.err = ""; try { localStorage.setItem("nexo-view2", view); } catch (e) {} render(); window.scrollTo(0, 0); }
 
   document.addEventListener("click", async (ev) => {
-    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newavulso],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-fatura],[data-prolabore],[data-limpadup],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
+    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newavulso],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rede],[data-redeall],[data-redeok],[data-fatura],[data-prolabore],[data-limpadup],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
     if (!el || el.closest("dialog")) return;
     const d = el.dataset;
     if (d.demwho) { S.demWho = d.demwho; return render(); }
@@ -2550,6 +2603,13 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     if (d.client) return editClient(client(d.client));
     if (d.traffic) return editTraffic(S.traffic.find((x) => x.id === d.traffic));
     if (d.filter) { S.filter = d.filter; return render(); }
+    if (d.rede) {
+      const [id, k] = d.rede.split("|"), p = S.posts.find((x) => x.id === id); if (!p) return;
+      const st = redeSt(p, k), nx = st === "" ? (jaPassou(p) ? "postado" : "programado") : st === "programado" ? "postado" : "";
+      return patch("posts", id, { ["redes." + k]: nx ? { st: nx } : null });
+    }
+    if (d.redeall) { for (const p of redesMes().filter((x) => isVideoPost(x) && !redeSt(x, d.redeall) && !jaPassou(x))) await patch("posts", p.id, { ["redes." + d.redeall]: { st: "programado" } }); return; }
+    if (d.redeok) { for (const p of redesMes()) for (const [k] of REDES) if (redeSt(p, k) === "programado" && jaPassou(p)) await patch("posts", p.id, { ["redes." + k]: { st: "postado" } }); return; }
     if (d.mode) { S.mode = d.mode; try { localStorage.setItem("nexo-mode-q", d.mode); } catch (e) {} return render(); }
     if (d.cal) { S.calMonth = addMonth(S.calMonth, Number(d.cal)); return render(); }
     if (d.fin) { S.finMonth = addMonth(S.finMonth, Number(d.fin)); return render(); }
