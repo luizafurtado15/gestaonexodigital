@@ -192,6 +192,74 @@ dialog.drawer::backdrop { background: rgba(10,12,16,0.35); }
 .kpi .n { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .kpi .d { font-size: 12px; color: var(--muted); }
 .kpi .d.up { color: var(--ok); } .kpi .d.down { color: var(--bad); }
+
+/* REL-CSS-INICIO — relatórios de tráfego */
+.rel { --rc: #14a596; --rf: #f08c3a; --rw: #6c7ae0; display: grid; gap: 14px; }
+.rel-hero { position: relative; overflow: hidden; border-radius: 18px; padding: 22px 24px; color: #fff; background: radial-gradient(120% 140% at 100% 0%, rgba(255,255,255,.16) 0, transparent 55%), linear-gradient(135deg, var(--side) 0%, #12505f 55%, var(--teal-b) 100%); display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: flex-end; }
+.rel-hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; border: 36px solid rgba(255,255,255,.06); pointer-events: none; }
+.rel-hero .k { color: rgba(255,255,255,.72); }
+.rel-hero .big { font-size: 46px; color: #fff; margin: 6px 0 4px; }
+.rel-hero .big small { font-family: var(--body); font-size: 16px; font-weight: 600; opacity: .8; margin-left: 6px; }
+.rel-hero .sub { font-size: 14px; color: rgba(255,255,255,.85); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.rel-hero .sub i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: 0; }
+.rel-hero .ctl { display: grid; gap: 8px; justify-items: end; position: relative; z-index: 1; }
+.rel-hero .seg { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); }
+.rel-hero .seg button { color: rgba(255,255,255,.75); }
+.rel-hero .seg button[aria-pressed="true"] { background: #fff; color: var(--side); }
+.rel-nav { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,.85); }
+.rel-nav button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font-size: 14px; }
+.rel-nav button:disabled { opacity: .3; }
+.rel-delta { font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.16); }
+.rel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.rel-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 6px; position: relative; overflow: hidden; }
+.rel-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--bar, var(--accent)); }
+.rel-card .n { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.rel-card .n small { font-family: var(--body); font-size: 13px; color: var(--muted); font-weight: 600; margin-left: 4px; }
+.rel-card .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
+.rel-card .meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.rel-meter { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; margin-top: 4px; }
+.rel-meter span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--teal-a), var(--teal-b)); }
+.rel-meter.over span { background: linear-gradient(90deg, #f3a33b, var(--bad)); }
+.rel-lojas { display: grid; gap: 12px; }
+.rel-loja { display: grid; grid-template-columns: minmax(110px, 170px) 1fr auto; gap: 12px; align-items: center; }
+.rel-loja .nm { font-weight: 700; font-size: 13.5px; line-height: 1.2; }
+.rel-loja .nm .s { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+.rel-bar { display: flex; height: 22px; border-radius: 7px; background: var(--soft); overflow: hidden; }
+.rel-bar span { display: flex; align-items: center; justify-content: flex-end; padding: 0 7px; font-size: 11px; font-weight: 700; color: #fff; min-width: 0; white-space: nowrap; transition: width .5s ease; }
+.rel-bar .c { background: var(--rc); } .rel-bar .f { background: var(--rf); }
+.rel-loja .tt { text-align: right; font-family: var(--display); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; min-width: 64px; }
+.rel-loja .tt .d { display: block; font-family: var(--body); font-size: 11px; font-weight: 700; }
+.rel .up { color: var(--ok); } .rel .down { color: var(--bad); } .rel .flat { color: var(--muted); }
+.rel-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+.rel-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.rel-insight { background: var(--side); color: var(--side-ink); border-radius: 16px; padding: 18px 20px; display: grid; gap: 12px; box-shadow: inset 0 3px 0 var(--teal-a); }
+.rel-insight h3 { margin: 0; font-family: var(--display); font-size: 16px; color: #fff; }
+.rel-insight p { margin: 0; line-height: 1.55; color: var(--side-ink); }
+.rel-insight ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: r; }
+.rel-insight li { counter-increment: r; display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; line-height: 1.45; }
+.rel-insight li::before { content: counter(r); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: var(--teal-a); color: #fff; }
+.rel-alerts { display: grid; gap: 6px; }
+.rel-alert { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--warn-soft); color: var(--ink); }
+.rel-alert.alto { background: var(--bad-soft); }
+.rel-alert b { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--warn); padding-top: 2px; }
+.rel-alert.alto b { color: var(--bad); }
+.rel-mod { display: grid; gap: 7px; }
+.rel-mod div { display: grid; grid-template-columns: 120px 1fr 34px; gap: 8px; align-items: center; font-size: 13px; }
+.rel-mod .b { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.rel-mod .b span { display: block; height: 100%; border-radius: 99px; background: var(--mc, var(--rc)); }
+.rel-mod em { font-style: normal; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.rel table td.loja { font-weight: 700; background: var(--soft); font-size: 12px; letter-spacing: .02em; }
+.rel table tr.dim td { color: var(--muted); }
+.rel .tag { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 99px; margin-left: 6px; }
+.rel .tag.melhor { background: var(--ok-soft); color: var(--ok); } .rel .tag.pior { background: var(--bad-soft); color: var(--bad); }
+.rel-foot { font-size: 12px; color: var(--muted); }
+@media (max-width: 720px) { .rel-loja { grid-template-columns: 1fr auto; } .rel-loja .rel-bar { grid-column: 1 / -1; order: 3; } .rel-hero .big { font-size: 38px; } .rel-hero .ctl { justify-items: start; } }
+.rel-pdf { border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.rel-pdf:hover { background: #fff; color: var(--side); }
+.rel-loja .nm { overflow-wrap: anywhere; }
+.rel-camp .rel-loja { grid-template-columns: minmax(170px, 46%) 1fr auto; }
+.rel-camp .rel-loja .nm { font-size: 12.5px; }
+/* REL-CSS-FIM */
 .prose { white-space: pre-line; max-width: 70ch; overflow-wrap: anywhere; }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .sw { display: grid; gap: 4px; border: 0; background: transparent; padding: 0; text-align: left; font-family: var(--mono); font-size: 11px; color: var(--muted); }
@@ -263,6 +331,22 @@ label.btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .pr-f p { margin: 2px 0 8px; font-size: 12px; white-space: pre-line; }
   .pr-ok { font-size: 11px; color: #5b6b78; border-top: 1px dashed #d5dde3; padding-top: 6px; }
   .pr-foot { font-size: 10px; color: #5b6b78; text-align: right; margin-top: 8px; }
+  @page { size: A4; margin: 10mm; }
+  #printarea:has(.rel-print) { padding: 0; }
+  .rel-print, .rel-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rel-print { --bg: #ffffff; --surface: #ffffff; --ink: #142838; --muted: #637382; --line: #dfe6eb; --soft: #ebf1f4; --side: #1a3a51; --side-ink: #eef4f7; --ok: #1d8a5b; --ok-soft: #e3f3eb; --warn: #b8730c; --warn-soft: #fbf0dc; --bad: #c43d2c; --bad-soft: #fbe6e3; color: var(--ink); }
+  .rel-print-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 10px 16px; border-radius: 12px; background: #1a3a51; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #b6f0e6; }
+  .rel-print-top img { height: 24px; }
+  .rel-print .rel-noprint { display: none !important; }
+  .rel-print .rel { gap: 10px; }
+  .rel-print .rel-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .rel-print .rel-card .n { font-size: 24px; }
+  .rel-print .grid { gap: 10px; }
+  .rel-print .panel, .rel-print .rel-card, .rel-print .rel-insight, .rel-print .rel-alert, .rel-print tr { break-inside: avoid; }
+  .rel-print .panel { box-shadow: none; }
+  .rel-print .rel-hero .big { font-size: 38px; }
+  .rel-print .table-wrap { overflow: visible; }
+  .rel-print table { font-size: 10.5px; }
 }
 .plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .donuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
@@ -581,7 +665,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   const QN = { 1: ["Importante e urgente", "Faça agora"], 2: ["Importante, não urgente", "Agende"], 3: ["Urgente, não importante", "Delegue"], 4: ["Nem urgente nem importante", "Elimine"] };
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-  const S = { ideias: [], notifs: [], hideMoney: false, planMode: null, sendConfirm: null, findocs: [], finclient: {}, finTab: null, finFilter: "todos", pessoal: [], pessoalrec: [], psel: new Set(), plan: null, pcTab: null, pcMonth: null, matriz: [], demandas: [], person: null, mxDel: null, clients: [], posts: [], traffic: [], fin: [], finrec: [], brand: {}, metrics: {}, medicos: [], med: null, medMonth: null, owner: false, ready: false, err: "",
+  const S = { relatorios: [], relTipo: null, relId: null, relConj: "cons", relAll: false, ideias: [], notifs: [], hideMoney: false, planMode: null, sendConfirm: null, findocs: [], finclient: {}, finTab: null, finFilter: "todos", pessoal: [], pessoalrec: [], psel: new Set(), plan: null, pcTab: null, pcMonth: null, matriz: [], demandas: [], person: null, mxDel: null, clients: [], posts: [], traffic: [], fin: [], finrec: [], brand: {}, metrics: {}, medicos: [], med: null, medMonth: null, owner: false, ready: false, err: "",
     view: "geral", filter: "all", mode: "quadro", calMonth: null, finMonth: null, confirmDel: false, pc: null, rmPending: null, uploading: false };
   let db = null, assets = null;
 
@@ -1466,6 +1550,153 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     return html;
   }
 
+
+  // REL-INICIO — relatórios de tráfego (coleção "relatorios", só a dona). Gerados por nexo-relatorios/motoecia.py + gravar.mjs.
+  const REL_LOJA_CURTA = { "Cidade Ocidental e Valparaíso": "Cid. Ocidental e Valparaíso", "Santo Antônio": "Santo Antônio do Desc." };
+  function relDelta(cur, prev, label) {
+    if (prev == null || prev === 0) return "";
+    const d = Math.round(((cur - prev) / prev) * 100);
+    const cls = d > 0 ? "up" : d < 0 ? "down" : "flat";
+    return '<span class="' + cls + '">' + (d > 0 ? "▲ +" : d < 0 ? "▼ " : "= ") + d + "%" + (label ? " " + label : "") + "</span>";
+  }
+  const relPer = (r) => r.de === r.ate ? dShort(r.de) : dShort(r.de) + " a " + dShort(r.ate);
+  const relCpl = (v) => v == null ? "—" : brl(v);
+  function relDays(r, keys) {
+    keys = keys || [["cons", "var(--rc)", "consórcio"], ["fin", "var(--rf)", "financiamento"]];
+    const sr = r.serie || [];
+    if (!sr.length) return '<p class="empty">Sem dados por dia.</p>';
+    const W = 520, H = 200, P = { l: 30, r: 6, t: 14, b: 26 }, iw = W - P.l - P.r, ih = H - P.t - P.b, n = sr.length, bw = iw / n;
+    const tot = (d) => keys.reduce((a, k) => a + (d[k[0]] || 0), 0);
+    const max = Math.max(1, ...sr.map(tot));
+    const nice = max <= 10 ? 10 : max <= 50 ? Math.ceil(max / 10) * 10 : Math.ceil(max / 20) * 20;
+    const y = (v) => (ih * v) / nice;
+    const DOW = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+    let g = "";
+    for (let k = 0; k <= 4; k++) { const v = (nice * k) / 4, yy = (P.t + ih - y(v)).toFixed(1); g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + yy + '" y2="' + yy + '" style="stroke:var(--line)"/><text x="' + (P.l - 6) + '" y="' + (Number(yy) + 4) + '" text-anchor="end" style="fill:var(--muted);font-size:10px">' + Math.round(v) + "</text>"; }
+    const bars = sr.map((d, i) => {
+      const x = P.l + i * bw + bw * 0.18, w = bw * 0.64, base = P.t + ih, t = tot(d);
+      const dt = new Date(d.dia + "T12:00:00"), sel = r.tipo === "diario" && d.dia === r.ate, op = r.tipo === "diario" && !sel ? ";opacity:.45" : "";
+      let acc = 0, rects = "";
+      keys.forEach(([k, col]) => { const h = y(d[k] || 0); if (h > 0) rects += '<rect x="' + x.toFixed(1) + '" y="' + (base - acc - h).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" style="fill:' + col + op + '"/>'; acc += h; });
+      return '<g><title>' + dShort(d.dia) + ": " + keys.map((k) => (d[k[0]] || 0) + " " + k[2]).join(" · ") + "</title>" + rects +
+        (t ? '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (base - acc - 5).toFixed(1) + '" text-anchor="middle" style="fill:var(--ink);font-size:11px;font-weight:700">' + t + "</text>" : "") +
+        '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" style="fill:var(--muted);font-size:10px;font-weight:' + (sel ? 700 : 400) + '">' + DOW[dt.getDay()] + '</text><text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 1) + '" text-anchor="middle" style="fill:var(--muted);font-size:9.5px">' + dShort(d.dia) + "</text></g>";
+    }).join("");
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Resultados por dia" style="width:100%;height:auto;display:block;overflow:visible">' + g + bars + "</svg>";
+  }
+  function relMods(list, color) {
+    if (!list || !list.length) return '<p class="empty">Sem respostas no período.</p>';
+    const max = Math.max(...list.map((m) => m.n));
+    return '<div class="rel-mod" style="--mc:' + color + '">' + list.slice(0, 6).map((m) => '<div><span>' + esc(m.modelo) + '</span><span class="b"><span style="width:' + Math.max(4, (m.n / max) * 100).toFixed(0) + '%"></span></span><em>' + m.n + "</em></div>").join("") + "</div>";
+  }
+  function relCtl(r, lista, idx) {
+    return '<div class="ctl"><div class="seg rel-noprint" role="tablist">' + [["diario", "Diário"], ["semanal", "Semanal"]].map(([t, l]) => '<button type="button" data-reltipo="' + t + '" aria-pressed="' + (r.tipo === t) + '">' + l + "</button>").join("") + "</div>" +
+      '<div class="rel-nav rel-noprint"><button type="button" data-relnav="1" aria-label="Anterior"' + (idx >= lista.length - 1 ? " disabled" : "") + '>‹</button><span>' + (idx + 1) + " de " + lista.length + '</span><button type="button" data-relnav="-1" aria-label="Próximo"' + (idx <= 0 ? " disabled" : "") + ">›</button></div>" +
+      '<button type="button" class="rel-pdf rel-noprint" data-relpdf="' + esc(r.id) + '">⤓ Baixar PDF</button>' +
+      '<div class="rel-nav" style="opacity:.75">gerado ' + (r.criado ? new Date(r.criado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "") + "</div></div>";
+  }
+  const REL_T = { lead: ["lead", "leads", "#14a596"], conversa: ["conversa", "conversas", "#6c7ae0"], clique: ["clique", "cliques", "#f08c3a"] };
+  const relUn = (t, n) => (n === 1 ? REL_T[t][0] : REL_T[t][1]);
+  function relGeral(r, lista) {
+    const k = r.kpis || {}, rt = r.ritmo || {}, tipo = r.tipo, idx = lista.findIndex((x) => x.id === r.id);
+    const main = k.principal || "conversa", res = k.resultados || {}, ant = k.antes || {}, cus = k.custo || {};
+    const unid = tipo === "semanal" ? "semana anterior" : "dia anterior";
+    const outros = ["lead", "conversa", "clique"].filter((t) => t !== main && res[t]);
+    const custoAntes = ant[main] ? ant.gasto / ant[main] : null;
+    const hero = '<header class="rel-hero"><div style="position:relative;z-index:1"><div class="k">' + esc(r.cliente || "") + " · " + (tipo === "semanal" ? "semana (domingo a sábado)" : "relatório diário") + " · " + esc(relPer(r)) + "</div>" +
+      '<div class="big">' + num(res[main]) + "<small>" + relUn(main, res[main]) + "</small></div>" +
+      '<div class="sub">' + outros.map((t) => "<span><i style=\"background:" + REL_T[t][2] + '"></i>' + num(res[t]) + " " + relUn(t, res[t]) + "</span>").join("") + "<span>Custo por " + REL_T[main][0] + " <b>" + relCpl(cus[main]) + "</b></span>" +
+      (ant[main] ? '<span class="rel-delta">' + relDelta(res[main], ant[main]).replace(/class="(up|down|flat)"/, 'style="color:#fff"') + " vs " + unid + "</span>" : "") + "</div></div>" + relCtl(r, lista, idx) + "</header>";
+    const card = (bar, label, n, unit, meta) => '<div class="rel-card" style="--bar:' + bar + '"><div class="k">' + label + '</div><div class="n">' + n + (unit ? "<small>" + unit + "</small>" : "") + '</div><div class="meta">' + meta + "</div></div>";
+    const cdelta = (cur, prev) => { if (!prev || cur == null) return ""; const d = Math.round(((cur - prev) / prev) * 100); return '<span class="' + (d > 0 ? "down" : d < 0 ? "up" : "flat") + '">' + (d > 0 ? "▲ +" : d < 0 ? "▼ " : "= ") + d + "%</span>"; };
+    let cards = card("var(--teal-a)", "Investido", brl(k.gasto), "", "<span>" + (ant.gasto ? "Antes <b>" + brl(ant.gasto) + "</b>" : "") + "</span><span>" + num(k.impressoes) + " impressões</span>") +
+      card(REL_T[main][2], "Custo por " + REL_T[main][0], relCpl(cus[main]), "", "<span>" + (custoAntes ? "Antes <b>" + brl(custoAntes) + "</b> " + cdelta(cus[main], custoAntes) : "") + "</span>");
+    outros.forEach((t) => { cards += card(REL_T[t][2], REL_T[t][1], num(res[t]), "", "<span>Gasto <b>" + brl((k.gastoPorTipo || {})[t]) + "</b></span><span>Custo <b>" + relCpl(cus[t]) + "</b></span>"); });
+    if (rt.total) { const pct = Math.min(100, (rt.gastoMes / rt.total) * 100), over = (r.alertas || []).some((a) => /limite|acima do que cabe/i.test(a.texto));
+      cards += '<div class="rel-card" style="--bar:' + (over ? "var(--bad)" : "var(--teal-a)") + '"><div class="k">Limite da conta no mês</div><div class="n" style="font-size:22px">' + brl(rt.gastoMes) + "<small>de " + brl(rt.total) + '</small></div><div class="rel-meter' + (over ? " over" : "") + '"><span style="width:' + pct.toFixed(0) + '%"></span></div><div class="meta"><span>Restam <b>' + brl(rt.saldo) + "</b></span><span>Cabe <b>" + brl(rt.porDia) + "</b>/dia</span></div></div>"; }
+    else cards += card("var(--side)", "Gasto no mês", brl(rt.gastoMes), "", "<span>até hoje · sem limite de gasto na conta</span>");
+    const gs = (r.grupos || []).slice().sort((a, b) => b.gasto - a.gasto);
+    const maxR = Math.max(1, ...gs.map((g) => g.resultados));
+    const camp = '<section class="panel c7 rel-camp"><div class="ph"><h2>Campanhas</h2><span class="k">' + gs.length + '</span></div><div class="rel-lojas">' + gs.map((g) =>
+      '<div class="rel-loja"><div class="nm" title="' + esc(g.nome) + '">' + esc(g.nome.length > 54 ? g.nome.slice(0, 52) + "…" : g.nome) + '<div class="s">' + brl(g.gasto) + " · " + relCpl(g.custo) + " por " + REL_T[g.tipo][0] + (g.status && g.status !== "ACTIVE" ? " · pausada" : "") + '</div></div><div class="rel-bar"><span style="background:' + REL_T[g.tipo][2] + ";width:" + ((g.resultados / maxR) * 100).toFixed(1) + '%"></span></div><div class="tt">' + g.resultados + '<span class="d">' + (relDelta(g.resultados, g.antes) || "&nbsp;") + "</span></div></div>").join("") + "</div></section>";
+    const keys = ["lead", "conversa", "clique"].filter((t) => res[t]).map((t) => [t, REL_T[t][2], REL_T[t][1]]);
+    const dias = '<section class="panel c5"><div class="ph"><h2>' + (tipo === "semanal" ? "Resultados por dia" : "Últimos 7 dias") + "</h2>" + (keys.length > 1 ? '<div class="rel-legend">' + keys.map((x) => '<span><i style="background:' + x[1] + '"></i>' + x[2] + "</span>").join("") + "</div>" : "") + "</div>" + relDays(r, keys.length ? keys : [[main, REL_T[main][2], REL_T[main][1]]]) + "</section>";
+    const al = r.alertas || [], rec = r.recomendacoes || [];
+    const insight = (r.leitura || rec.length) ? '<section class="c12 rel-insight"><h3>O que os números dizem</h3>' + (r.leitura ? "<p>" + esc(r.leitura) + "</p>" : "") + (rec.length ? "<ol>" + rec.map((x) => "<li><span>" + esc(x) + "</span></li>").join("") + "</ol>" : "") + "</section>" : "";
+    const alertas = al.length ? '<section class="panel c12"><div class="ph"><h2>Pontos de atenção</h2><span class="k">' + al.length + '</span></div><div class="rel-alerts">' + al.slice(0, 8).map((a) => '<div class="rel-alert ' + esc(a.nivel) + '"><b>' + (a.nivel === "alto" ? "Urgente" : "Atenção") + "</b><span>" + esc(a.texto) + "</span></div>").join("") + (al.length > 8 ? '<div class="rel-foot">+ ' + (al.length - 8) + " outros pontos parecidos</div>" : "") + "</div></section>" : "";
+    const conj = (r.conjuntos || []).filter((c) => S.relAll || c.gasto >= 1);
+    let last = null;
+    const rows = conj.map((c) => { let h = ""; if (c.grupo !== last) { last = c.grupo; h += '<tr><td class="loja" colspan="6">' + esc(c.grupo) + "</td></tr>"; }
+      return h + "<tr" + (c.status && c.status !== "ACTIVE" ? ' class="dim"' : "") + "><td>" + esc(c.nome) + (c.selo ? '<span class="tag ' + c.selo + '">' + (c.selo === "melhor" ? "melhor custo" : "pior custo") + "</span>" : "") + (c.status && c.status !== "ACTIVE" ? ' <span class="muted" style="font-size:11px">pausado</span>' : "") +
+        '</td><td class="num">' + brl(c.gasto) + '</td><td class="num">' + num(c.resultados) + " " + (c.tipo ? relUn(c.tipo, c.resultados) : "") + '</td><td class="num">' + relCpl(c.custo) + '</td><td class="num">' + String(c.ctr).replace(".", ",") + '%</td><td class="num">' + brl(c.cpm) + "</td></tr>"; }).join("");
+    const conjHtml = '<section class="panel c12"><div class="ph"><h2>Conjuntos</h2><div class="toolbar rel-noprint"><button type="button" class="btn ghost" data-relall="1">' + (S.relAll ? "Esconder sem gasto" : "Mostrar todos") + "</button></div></div>" +
+      '<div class="table-wrap"><table><thead><tr><th>Conjunto</th><th class="num">Gasto</th><th class="num">Resultados</th><th class="num">Custo</th><th class="num">CTR</th><th class="num">CPM</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="empty">Nada no período.</td></tr>') + "</tbody></table></div></section>";
+    return '<div class="rel">' + hero + '<div class="rel-cards">' + cards + '</div><div class="grid">' + insight + alertas + camp + dias + conjHtml + "</div>" + (r.nota ? '<p class="rel-foot">' + esc(r.nota) + "</p>" : "") + "</div>";
+  }
+  function relRender(r, lista) { return r.modelo === "geral" ? relGeral(r, lista) : relHtml(r, lista); }
+  function relPrint(id) {
+    const r = (S.relatorios || []).find((x) => x.id === id); if (!r) return;
+    const lista = (S.relatorios || []).filter((x) => x.clientId === r.clientId && x.tipo === r.tipo).sort((a, b) => (a.de < b.de ? 1 : -1));
+    const keepAll = S.relAll; S.relAll = false;
+    let html = relRender(r, lista);
+    if (r.modelo !== "geral") { const keep = S.relConj; S.relConj = S.relConj === "cons" ? "fin" : "cons"; const other = relRender(r, lista).match(/<section class="panel c12"><div class="ph"><h2>Conjuntos<\/h2>[\s\S]*?<\/section>/); S.relConj = keep; if (other) html = html.replace(/(<section class="panel c12"><div class="ph"><h2>Conjuntos<\/h2>[\s\S]*?<\/section>)/, "$1" + other[0]); }
+    S.relAll = keepAll;
+    const logo = $(".brand img");
+    $("#printarea").innerHTML = '<div class="rel-print">' + (logo ? '<div class="rel-print-top"><img src="' + logo.src + '" alt="Nexo Digital"><span>Relatório de tráfego pago</span></div>' : "") + html + '<footer class="pr-foot">Nexo Digital · gerado em ' + new Date().toLocaleDateString("pt-BR") + "</footer></div>";
+    const nome = (r.cliente || (client(r.clientId) || {}).name || r.clientId);
+    document.title = (r.tipo === "semanal" ? "Relatório semanal " : "Relatório diário ") + nome + " " + relPer(r).replace(/\//g, "-");
+    window.print();
+    setTimeout(() => { document.title = "Nexo Digital Gestão"; }, 1500);
+  }
+  function relHtml(r, lista) {
+    const k = r.kpis || {}, rt = r.ritmo || {}, tipo = r.tipo;
+    const idx = lista.findIndex((x) => x.id === r.id);
+    const unid = tipo === "semanal" ? "semana anterior" : "dia anterior";
+    const pct = rt.total ? Math.min(100, (rt.gastoMes / rt.total) * 100) : 0;
+    const over = rt.porDia && rt.media3 > rt.porDia * 1.05;
+    const lojas = (r.lojas || []).slice().sort((a, b) => (b.cons + b.fin) - (a.cons + a.fin));
+    const maxL = Math.max(1, ...lojas.map((l) => l.cons + l.fin));
+    const hero = '<header class="rel-hero"><div style="position:relative;z-index:1"><div class="k">' + (tipo === "semanal" ? "Relatório semanal · domingo a sábado" : "Relatório diário") + " · " + esc(relPer(r)) + "</div>" +
+      '<div class="big">' + num(k.leads) + "<small>leads</small></div>" +
+      '<div class="sub"><span><i style="background:var(--rc)"></i>' + num(k.leadsCons) + " consórcio</span><span><i style=\"background:var(--rf)\"></i>" + num(k.leadsFin) + " financiamento</span>" +
+      (k.leadsAntes ? '<span class="rel-delta">' + relDelta(k.leads, k.leadsAntes).replace(/class="(up|down|flat)"/, 'style="color:#fff"') + " vs " + unid + "</span>" : "") + "</div></div>" +
+      relCtl(r, lista, idx) + "</header>";
+    const card = (bar, label, n, unit, meta) => '<div class="rel-card" style="--bar:' + bar + '"><div class="k">' + label + '</div><div class="n">' + n + (unit ? "<small>" + unit + "</small>" : "") + '</div><div class="meta">' + meta + "</div></div>";
+    const cards = '<div class="rel-cards">' +
+      card("var(--rc)", "Consórcio", num(k.leadsCons), "leads", "<span>Gasto <b>" + brl(k.gastoCons) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplCons) + "</b></span>") +
+      card("var(--rf)", "Financiamento", num(k.leadsFin), "leads", "<span>Gasto <b>" + brl(k.gastoFin) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplFin) + "</b></span>") +
+      (k.gastoWpp ? card("var(--rw)", "WhatsApp (consórcio)", num(k.conversasWpp), "conversas", "<span>Gasto <b>" + brl(k.gastoWpp) + "</b></span><span>Por conversa <b>" + relCpl(k.conversasWpp ? k.gastoWpp / k.conversasWpp : null) + "</b></span>") : "") +
+      '<div class="rel-card" style="--bar:' + (over ? "var(--bad)" : "var(--teal-a)") + '"><div class="k">Verba do mês</div><div class="n" style="font-size:22px">' + brl(rt.gastoMes) + '<small>de ' + brl(rt.total) + '</small></div><div class="rel-meter' + (over ? " over" : "") + '"><span style="width:' + pct.toFixed(0) + '%"></span></div><div class="meta"><span>Cabe <b>' + brl(rt.porDia) + "</b>/dia até o fim do mês</span><span>Média 3 dias <b class=\"" + (over ? "down" : "up") + '">' + brl(rt.media3) + "</b></span></div></div></div>";
+    const lojasHtml = '<section class="panel c7"><div class="ph"><h2>Leads por loja</h2><div class="rel-legend"><span><i style="background:var(--rc)"></i>Consórcio</span><span><i style="background:var(--rf)"></i>Financiamento</span></div></div><div class="rel-lojas">' +
+      lojas.map((l) => { const t = l.cons + l.fin, wc = (l.cons / maxL) * 100, wf = (l.fin / maxL) * 100;
+        return '<div class="rel-loja"><div class="nm">' + esc(REL_LOJA_CURTA[l.loja] || l.loja) + '<div class="s">CPL ' + relCpl(l.cplCons) + " · fin " + relCpl(l.cplFin) + '</div></div><div class="rel-bar"><span class="c" style="width:' + wc.toFixed(1) + '%">' + (wc > 7 ? l.cons : "") + '</span><span class="f" style="width:' + wf.toFixed(1) + '%">' + (wf > 5 ? l.fin : "") + '</span></div><div class="tt">' + t + '<span class="d">' + (relDelta(t, l.antes) || "&nbsp;") + "</span></div></div>"; }).join("") + "</div></section>";
+    const dias = '<section class="panel c5"><div class="ph"><h2>' + (tipo === "semanal" ? "Leads por dia da semana" : "Últimos 7 dias") + "</h2></div>" + relDays(r) + "</section>";
+    const al = r.alertas || [], rec = r.recomendacoes || [];
+    const insight = (r.leitura || rec.length || al.length) ? '<section class="c12 rel-insight"><h3>O que os números dizem</h3>' + (r.leitura ? "<p>" + esc(r.leitura) + "</p>" : "") +
+      (rec.length ? '<ol>' + rec.map((x) => "<li><span>" + esc(x) + "</span></li>").join("") + "</ol>" : "") + "</section>" : "";
+    const alertas = al.length ? '<section class="panel c12"><div class="ph"><h2>Pontos de atenção</h2><span class="k">' + al.length + '</span></div><div class="rel-alerts">' + al.map((a) => '<div class="rel-alert ' + esc(a.nivel) + '"><b>' + (a.nivel === "alto" ? "Urgente" : "Atenção") + "</b><span>" + esc(a.texto) + "</span></div>").join("") + "</div></section>" : "";
+    const mods = '<section class="panel c6"><div class="ph"><h2>Modelos pedidos · consórcio</h2></div>' + relMods((r.modelos || {}).cons, "var(--rc)") + '</section><section class="panel c6"><div class="ph"><h2>Modelos pedidos · financiamento</h2></div>' + relMods((r.modelos || {}).fin, "var(--rf)") + "</section>";
+    const ct = S.relConj || "cons";
+    const conj = (r.conjuntos || []).filter((c) => c.tipo === ct && (S.relAll || c.gasto >= 1));
+    let lastLoja = null;
+    const rows = conj.map((c) => { let h = ""; if (c.loja !== lastLoja) { lastLoja = c.loja; h += '<tr><td class="loja" colspan="6">' + esc(c.loja) + "</td></tr>"; }
+      return h + "<tr" + (c.status && c.status !== "ACTIVE" ? ' class="dim"' : "") + "><td>" + esc(c.nome) + (c.selo ? '<span class="tag ' + c.selo + '">' + (c.selo === "melhor" ? "melhor custo" : "pior custo") + "</span>" : "") + (c.status && c.status !== "ACTIVE" ? ' <span class="muted" style="font-size:11px">pausado</span>' : "") +
+        '</td><td class="num">' + brl(c.gasto) + '</td><td class="num">' + num(c.leads) + '</td><td class="num">' + relCpl(c.cpl) + '</td><td class="num">' + String(c.ctr).replace(".", ",") + '%</td><td class="num">' + brl(c.cpm) + "</td></tr>"; }).join("");
+    const conjHtml = '<section class="panel c12"><div class="ph"><h2>Conjuntos</h2><div class="toolbar"><div class="seg">' + [["cons", "Consórcio"], ["fin", "Financiamento"]].map(([t, l]) => '<button type="button" data-relconj="' + t + '" aria-pressed="' + (ct === t) + '">' + l + "</button>").join("") + '</div><button type="button" class="btn ghost" data-relall="1">' + (S.relAll ? "Esconder sem gasto" : "Mostrar todos") + "</button></div></div>" +
+      '<div class="table-wrap"><table><thead><tr><th>Conjunto</th><th class="num">Gasto</th><th class="num">Leads</th><th class="num">Custo/lead</th><th class="num">CTR</th><th class="num">CPM</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="empty">Nada no período.</td></tr>') + "</tbody></table></div></section>";
+    return '<div class="rel">' + hero + cards + '<div class="grid">' + insight + alertas + lojasHtml + dias + mods + conjHtml + "</div>" + (r.nota ? '<p class="rel-foot">' + esc(r.nota) + "</p>" : "") + "</div>";
+  }
+  function relSection(cid) {
+    const all = (S.relatorios || []).filter((r) => r.clientId === cid);
+    if (!all.length) return "";
+    const tipo = S.relTipo || (all.some((r) => r.tipo === "diario") ? "diario" : "semanal");
+    const lista = all.filter((r) => r.tipo === tipo).sort((a, b) => (a.de < b.de ? 1 : -1));
+    if (!lista.length) return '<div class="rel"><div class="seg">' + [["diario", "Diário"], ["semanal", "Semanal"]].map(([t, l]) => '<button type="button" data-reltipo="' + t + '" aria-pressed="' + (tipo === t) + '">' + l + "</button>").join("") + '</div><p class="empty">Ainda não há relatório ' + (tipo === "semanal" ? "semanal" : "diário") + ".</p></div>";
+    const r = lista.find((x) => x.id === S.relId) || lista[0];
+    return relRender(r, lista);
+  }
+  // REL-FIM
+
   function vPainel() {
     const cid = S.pc && client(S.pc) ? S.pc : (S.filter !== "all" ? S.filter : (S.clients[0] || {}).id);
     if (!cid) return '<h1>Painel por cliente</h1><p class="empty">Cadastre um cliente primeiro.</p>';
@@ -1498,7 +1729,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       body = '<div class="grid">' + sec("Vídeos de " + esc(c.name), vids.length ? '<ul class="list">' + vids.map((i) => '<li><button type="button" class="md-tt" ' + (i.t === "post" ? "data-post" : "data-dem") + '="' + i.o.id + '">' + esc(i.o.title) + '</button> <span class="pill">' + esc(VST[i.col] || i.col) + "</span>" + (i.o.date || i.o.due ? ' <span class="muted">' + dShort(i.o.date || i.o.due) + "</span>" : "") + "</li>").join("") + "</ul>" : '<p class="empty">Nenhum vídeo deste cliente ainda. Reels e vídeos entram aqui automaticamente.</p>', "c12") + "</div>";
     } else if (tab === "trafego") {
       const tr = S.traffic.filter((x) => x.clientId === cid);
-      body = '<div class="grid">' + sec("Tráfego pago de " + esc(c.name), '<div class="toolbar"><button type="button" class="btn primary" data-new="traffic">Nova demanda de tráfego</button></div>' + (tr.length ? '<ul class="list">' + tr.map((x) => '<li><button type="button" class="md-tt" data-traffic="' + x.id + '">' + esc(x.title) + '</button> ' + trStatusPill(x.status) + ' <span class="muted">' + esc(x.kind || "") + (x.due ? " · vence " + dShort(x.due) : "") + "</span></li>").join("") + "</ul>" : '<p class="empty">Nenhuma demanda de tráfego para este cliente.</p>'), "c12") + "</div>";
+      body = (S.owner ? relSection(cid) : "") + '<div class="grid" style="margin-top:14px">' + sec("Tráfego pago de " + esc(c.name), '<div class="toolbar"><button type="button" class="btn primary" data-new="traffic">Nova demanda de tráfego</button></div>' + (tr.length ? '<ul class="list">' + tr.map((x) => '<li><button type="button" class="md-tt" data-traffic="' + x.id + '">' + esc(x.title) + '</button> ' + trStatusPill(x.status) + ' <span class="muted">' + esc(x.kind || "") + (x.due ? " · vence " + dShort(x.due) : "") + "</span></li>").join("") + "</ul>" : '<p class="empty">Nenhuma demanda de tráfego para este cliente.</p>'), "c12") + "</div>";
     } else if (tab === "calendario") {
       const mm = S.pcMonth || thisMonth();
       const ev = cPosts.filter((p) => p.date).map((p) => ({ date: p.date, html: '<button type="button" class="ev" data-post="' + p.id + '" style="--c:' + esc(ccolor(cid)) + '"><span class="et">' + esc(p.title) + '</span><span class="es">' + esc(fmtLabel(p.format)) + " · " + esc(STN[p.status] || "") + "</span></button>" }))
@@ -1616,6 +1847,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     if (kind === "plano") { S.plan = val; S.psel = new Set(); return go("plano"); }
     if (kind === "post") { const p = S.posts.find((x) => x.id === val); if (p) editPost(p); return; }
     if (kind === "demanda") { go("demandas"); const d = S.demandas.find((x) => x.id === val); if (d) editDemanda(d); return; }
+    if (kind === "rel") { const r = (S.relatorios || []).find((x) => x.id === val); if (r) { S.pc = r.clientId; S.relTipo = r.tipo; S.relId = r.id; } else if (val) { S.pc = val.split("_")[0]; } S.pcTab = "trafego"; return go("painel"); }
     if (kind) return go(kind);
   }
   function vAvisos() {
@@ -2504,10 +2736,15 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   function go(view) { S.view = view; S.err = ""; try { localStorage.setItem("nexo-view2", view); } catch (e) {} render(); window.scrollTo(0, 0); }
 
   document.addEventListener("click", async (ev) => {
-    const el = ev.target.closest("[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newavulso],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rede],[data-redeall],[data-redeok],[data-fatura],[data-prolabore],[data-limpadup],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
+    const el = ev.target.closest("[data-relpdf],[data-reltipo],[data-relnav],[data-relconj],[data-relall],[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newavulso],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rede],[data-redeall],[data-redeok],[data-fatura],[data-prolabore],[data-limpadup],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
     if (!el || el.closest("dialog")) return;
     const d = el.dataset;
     if (d.demwho) { S.demWho = d.demwho; return render(); }
+    if (d.relpdf) return relPrint(d.relpdf);
+    if (d.reltipo) { S.relTipo = d.reltipo; S.relId = null; return render(); }
+    if (d.relconj) { S.relConj = d.relconj; return render(); }
+    if (d.relall) { S.relAll = !S.relAll; return render(); }
+    if (d.relnav) { const cid = S.pc; const tipo = S.relTipo || "diario"; const lista = (S.relatorios || []).filter((r) => r.clientId === cid && r.tipo === tipo).sort((a, b) => (a.de < b.de ? 1 : -1)); const i = Math.max(0, lista.findIndex((r) => r.id === S.relId)); const n = lista[Math.min(lista.length - 1, Math.max(0, i + Number(d.relnav)))]; if (n) S.relId = n.id; return render(); }
     if (d.eye) { S.hideMoney = !S.hideMoney; try { localStorage.setItem("nexo-hide", S.hideMoney ? "1" : "0"); } catch (e) {} return render(); }
     if (d.agendacfg) { const cur = S.finclient._agenda || {}; return openDrawer("Agenda do Google", [{ id: "ids", label: "Endereço da agenda (um por linha)", type: "textarea", ph: "seuemail@dominio.com.br" }], cur, async (v) => save("finclient", "_agenda", { ids: v.ids })); }
     if (d.pdf) return printPlan();
@@ -2857,7 +3094,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     ajUnmount();
     for (const un of aprovSubs.values()) { try { un(); } catch (e) {} }
     aprovSubs.clear();
-    Object.assign(S, { aprovacoes: {}, respostas: {}, aprovTexto: null, ideias: [], notifs: [], clients: [], posts: [], traffic: [], demandas: [], medicos: [], brand: {}, metrics: {}, fin: [], finrec: [], findocs: [], finclient: {}, matriz: [], ready: false, owner: false, me: null });
+    Object.assign(S, { relatorios: [], aprovacoes: {}, respostas: {}, aprovTexto: null, ideias: [], notifs: [], clients: [], posts: [], traffic: [], demandas: [], medicos: [], brand: {}, metrics: {}, fin: [], finrec: [], findocs: [], finclient: {}, matriz: [], ready: false, owner: false, me: null });
   }
   function startData(email) {
     S.owner = email === OWNER_EMAIL; S.me = PEOPLE_BY_EMAIL[email];
@@ -2875,7 +3112,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     listenMap("brand", "brand");
     listenMap("metrics", "metrics");
     unsubs.push(db.collection("aprovacoes").onSnapshot((snap) => { S.aprovacoes = {}; snap.docs.forEach((d) => { S.aprovacoes[d.id] = d.data(); }); syncAprov(); render(); }, () => {}));
-    if (S.owner) { listen("matriz", "matriz"); listen("fin", "fin", byDate); listen("finrec", "finrec", (a, b) => (Number(a.day) || 0) - (Number(b.day) || 0)); listen("findocs", "findocs"); listen("pessoal", "pessoal", byDate); listen("pessoalrec", "pessoalrec", (a, b) => (Number(a.day) || 0) - (Number(b.day) || 0)); listenMap("finclient", "finclient"); ajMount(); }
+    if (S.owner) { listen("matriz", "matriz"); listen("fin", "fin", byDate); listen("finrec", "finrec", (a, b) => (Number(a.day) || 0) - (Number(b.day) || 0)); listen("findocs", "findocs"); listen("pessoal", "pessoal", byDate); listen("pessoalrec", "pessoalrec", (a, b) => (Number(a.day) || 0) - (Number(b.day) || 0)); listenMap("finclient", "finclient"); listen("relatorios", "relatorios"); ajMount(); }
     render();
   }
 
