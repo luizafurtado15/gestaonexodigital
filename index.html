@@ -234,6 +234,10 @@ dialog.drawer::backdrop { background: rgba(10,12,16,0.35); }
 .rel-mes b { font-family: var(--display); font-size: 20px; font-variant-numeric: tabular-nums; }
 .rel-mes select { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
 .rel-mes .k { margin-right: 2px; }
+.rel-per { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 12px; }
+.rel-per .seg button { font-size: 12.5px; }
+.rel-per input[type=date] { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; }
+.rel-per .cob { font-size: 12px; color: var(--muted); }
 .rel-so { border: 1px dashed var(--warn); background: var(--warn-soft); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; }
 .rel-so h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .rel-so h4 { margin: 4px 0 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -1570,14 +1574,15 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     return '<span class="' + cls + '">' + (d > 0 ? "▲ +" : d < 0 ? "▼ " : "= ") + d + "%" + (label ? " " + label : "") + "</span>";
   }
   const relPer = (r) => r.de === r.ate ? dShort(r.de) : dShort(r.de) + " a " + dShort(r.ate);
-  const REL_TIPOS = [["diario", "Diário"], ["semanal", "Semanal"], ["mensal", "Mensal"]];
+  const REL_TIPOS = [["diario", "Diário"], ["semanal", "Semanal"], ["mensal", "Mensal"], ["periodo", "Período"]];
   const relMesNome = (ym) => { const [y, m] = (ym || "").split("-"); return m ? MES[Number(m) - 1].replace(/^./, (c) => c.toUpperCase()) + " de " + y : ""; };
   function relRotulo(r) {
+    if (r.tipo === "periodo") return "período · " + relPer(r);
     if (r.tipo === "mensal") return relMesNome(r.de.slice(0, 7)) + (r.parcial ? " · até " + dShort(r.ate) : " · mês fechado");
     if (r.tipo === "semanal") return (r.parcial ? "semana em andamento" : "semana (domingo a sábado)") + " · " + relPer(r);
     return "relatório diário · " + relPer(r);
   }
-  const relUnid = (r) => r.tipo === "mensal" ? "mesmos dias do mês anterior" : r.tipo === "semanal" ? (r.parcial ? "mesmos dias da semana anterior" : "semana anterior") : "dia anterior";
+  const relUnid = (r) => r.tipo === "periodo" ? "período anterior" : r.tipo === "mensal" ? "mesmos dias do mês anterior" : r.tipo === "semanal" ? (r.parcial ? "mesmos dias da semana anterior" : "semana anterior") : "dia anterior";
   // meses que têm relatório deste cliente e lista filtrada por tipo e mês
   function relMeses(cid) { return [...new Set((S.relatorios || []).filter((r) => r.clientId === cid).map((r) => (r.ate || r.de || "").slice(0, 7)))].filter(Boolean).sort().reverse(); }
   function relLista(cid, tipo) {
@@ -1624,7 +1629,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   }
   function relCtl(r, lista, idx) {
     return '<div class="ctl"><div class="seg rel-noprint" role="tablist">' + REL_TIPOS.map(([t, l]) => '<button type="button" data-reltipo="' + t + '" aria-pressed="' + (r.tipo === t) + '">' + l + "</button>").join("") + "</div>" +
-      '<div class="rel-nav rel-noprint"><button type="button" data-relnav="1" aria-label="Anterior"' + (idx >= lista.length - 1 ? " disabled" : "") + '>‹</button><span>' + (idx + 1) + " de " + lista.length + '</span><button type="button" data-relnav="-1" aria-label="Próximo"' + (idx <= 0 ? " disabled" : "") + ">›</button></div>" +
+      (r.tipo === "periodo" ? "" : '<div class="rel-nav rel-noprint"><button type="button" data-relnav="1" aria-label="Anterior"' + (idx >= lista.length - 1 ? " disabled" : "") + '>‹</button><span>' + (idx + 1) + " de " + lista.length + '</span><button type="button" data-relnav="-1" aria-label="Próximo"' + (idx <= 0 ? " disabled" : "") + ">›</button></div>") +
       '<button type="button" class="rel-pdf rel-noprint" data-relpdf="' + esc(r.id) + '">⤓ Baixar PDF</button>' +
       '<div class="rel-nav" style="opacity:.75">gerado ' + (r.criado ? new Date(r.criado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "") + "</div></div>";
   }
@@ -1672,7 +1677,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   }
   function relRender(r, lista) { return r.modelo === "geral" ? relGeral(r, lista) : relHtml(r, lista); }
   function relPrint(id) {
-    const r = (S.relatorios || []).find((x) => x.id === id); if (!r) return;
+    const r = (S.relatorios || []).find((x) => x.id === id) || (S.relSint && S.relSint.id === id ? S.relSint : null); if (!r) return;
     const lista = (S.relatorios || []).filter((x) => x.clientId === r.clientId && x.tipo === r.tipo).sort((a, b) => (a.de < b.de ? 1 : -1));
     const keepAll = S.relAll, keepConta = S.relConta; S.relAll = false; S.relConta = null;
     let html = relRender(r, lista);
@@ -1685,7 +1690,17 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     window.print();
     setTimeout(() => { document.title = "Nexo Digital Gestão"; }, 1500);
   }
+  // Moto: o financiamento chega pelo formulário e pelo WhatsApp (campanhas WPP FINAN); soma os dois em leads, lojas e dias
+  function relMotoWpp(r) {
+    const k = r.kpis || {};
+    if (!k.conversasWppFin && !(r.serie || []).some((d) => d.finWpp)) return r;
+    const k2 = Object.assign({}, k, { finForm: k.leadsFin || 0, leadsFin: (k.leadsFin || 0) + (k.conversasWppFin || 0) });
+    k2.leads = (k.leadsCons || 0) + k2.leadsFin;
+    if (k.leadsAntes != null) k2.leadsAntes = k.leadsAntes + (k.antesWppFin || 0);
+    return Object.assign({}, r, { kpis: k2, lojas: (r.lojas || []).map((l) => Object.assign({}, l, { fin: (l.fin || 0) + (l.finWpp || 0) })), serie: (r.serie || []).map((d) => Object.assign({}, d, { fin: (d.fin || 0) + (d.finWpp || 0) })) });
+  }
   function relHtml(r, lista) {
+    r = relMotoWpp(r);
     const k = r.kpis || {}, rt = r.ritmo || {}, tipo = r.tipo;
     const idx = lista.findIndex((x) => x.id === r.id);
     const unid = relUnid(r);
@@ -1695,21 +1710,21 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const maxL = Math.max(1, ...lojas.map((l) => l.cons + l.fin));
     const hero = '<header class="rel-hero"><div style="position:relative;z-index:1"><div class="k">' + "Moto & Cia · " + esc(relRotulo(r)) + "</div>" +
       '<div class="big">' + num(k.leads) + "<small>leads</small></div>" +
-      '<div class="sub"><span><i style="background:var(--rc)"></i>' + num(k.leadsCons) + " consórcio</span><span><i style=\"background:var(--rf)\"></i>" + num(k.leadsFin) + " financiamento</span>" + (k.conversasWppFin || k.conversasWpp ? "<span>+ " + num((k.conversasWpp || 0) + (k.conversasWppFin || 0)) + " conversas no WhatsApp</span>" : "") +
+      '<div class="sub"><span><i style="background:var(--rc)"></i>' + num(k.leadsCons) + " consórcio</span><span><i style=\"background:var(--rf)\"></i>" + num(k.leadsFin) + " financiamento</span>" + (k.conversasWpp ? "<span>+ " + num(k.conversasWpp) + " conversas no WhatsApp do consórcio</span>" : "") +
       (k.leadsAntes ? '<span class="rel-delta">' + relDelta(k.leads, k.leadsAntes).replace(/class="(up|down|flat)"/, 'style="color:#fff"') + " vs " + unid + "</span>" : "") + "</div></div>" +
       relCtl(r, lista, idx) + "</header>";
     const card = (bar, label, n, unit, meta) => '<div class="rel-card" style="--bar:' + bar + '"><div class="k">' + label + '</div><div class="n">' + n + (unit ? "<small>" + unit + "</small>" : "") + '</div><div class="meta">' + meta + "</div></div>";
     const cards = '<div class="rel-cards">' +
       card("var(--rc)", "Consórcio", num(k.leadsCons), "leads", "<span>Gasto <b>" + brl(k.gastoCons) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplCons) + "</b></span>") +
       (k.conversasWppFin || k.gastoWppFin
-        ? card("var(--rf)", "Financiamento", num((k.leadsFin || 0) + (k.conversasWppFin || 0)), "contatos", "<span>Formulário <b>" + num(k.leadsFin) + "</b> · " + relCpl(k.cplFin) + "</span><span>WhatsApp <b>" + num(k.conversasWppFin) + "</b> conversas · " + relCpl(k.conversasWppFin ? k.gastoWppFin / k.conversasWppFin : null) + "</span><span>Gasto <b>" + brl((k.gastoFin || 0) + (k.gastoWppFin || 0)) + "</b></span>")
+        ? card("var(--rf)", "Financiamento", num(k.leadsFin), "leads", "<span>Formulário <b>" + num(k.finForm != null ? k.finForm : k.leadsFin) + "</b> · " + relCpl(k.cplFin) + "</span><span>WhatsApp <b>" + num(k.conversasWppFin) + "</b> conversas · " + relCpl(k.conversasWppFin ? k.gastoWppFin / k.conversasWppFin : null) + "</span><span>Gasto <b>" + brl((k.gastoFin || 0) + (k.gastoWppFin || 0)) + "</b></span>")
         : card("var(--rf)", "Financiamento", num(k.leadsFin), "leads", "<span>Gasto <b>" + brl(k.gastoFin) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplFin) + "</b></span>")) +
       (k.gastoWpp ? card("var(--rw)", "WhatsApp (consórcio)", num(k.conversasWpp), "conversas", "<span>Gasto <b>" + brl(k.gastoWpp) + "</b></span><span>Por conversa <b>" + relCpl(k.conversasWpp ? k.gastoWpp / k.conversasWpp : null) + "</b></span>") : "") +
       '<div class="rel-card" style="--bar:' + (over ? "var(--bad)" : "var(--teal-a)") + '"><div class="k">Verba do mês</div><div class="n" style="font-size:22px">' + brl(rt.gastoMes) + '<small>de ' + brl(rt.total) + '</small></div><div class="rel-meter' + (over ? " over" : "") + '"><span style="width:' + pct.toFixed(0) + '%"></span></div><div class="meta"><span>Cabe <b>' + brl(rt.porDia) + "</b>/dia até o fim do mês</span><span>Média 3 dias <b class=\"" + (over ? "down" : "up") + '">' + brl(rt.media3) + "</b></span></div></div></div>";
     const lojasHtml = '<section class="panel c7"><div class="ph"><h2>Leads por loja</h2><div class="rel-legend"><span><i style="background:var(--rc)"></i>Consórcio</span><span><i style="background:var(--rf)"></i>Financiamento</span></div></div><div class="rel-lojas">' +
       lojas.map((l) => { const t = l.cons + l.fin, wc = (l.cons / maxL) * 100, wf = (l.fin / maxL) * 100;
         return '<div class="rel-loja"><div class="nm">' + esc(REL_LOJA_CURTA[l.loja] || l.loja) + '<div class="s">CPL ' + relCpl(l.cplCons) + " · fin " + relCpl(l.cplFin) + '</div></div><div class="rel-bar"><span class="c" style="width:' + wc.toFixed(1) + '%">' + (wc > 7 ? l.cons : "") + '</span><span class="f" style="width:' + wf.toFixed(1) + '%">' + (wf > 5 ? l.fin : "") + '</span></div><div class="tt">' + t + '<span class="d">' + (relDelta(t, l.antes) || "&nbsp;") + "</span></div></div>"; }).join("") + "</div></section>";
-    const dias = '<section class="panel c5"><div class="ph"><h2>' + (tipo === "semanal" ? "Leads por dia da semana" : tipo === "mensal" ? "Leads por dia" : "Últimos 7 dias") + "</h2></div>" + relDays(r) + "</section>";
+    const dias = '<section class="panel c5"><div class="ph"><h2>' + (tipo === "semanal" ? "Leads por dia da semana" : tipo === "mensal" || tipo === "periodo" ? "Leads por dia" : "Últimos 7 dias") + "</h2></div>" + relDays(r) + "</section>";
     const al = r.alertas || [], rec = r.recomendacoes || [];
     const insight = r.leitura ? '<section class="c12 rel-insight"><h3>O que os números dizem</h3><p>' + esc(r.leitura) + "</p></section>" : "";
     const alertas = relSo(r);
@@ -1724,20 +1739,104 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
       '<div class="table-wrap"><table><thead><tr><th>Conjunto</th><th class="num">Gasto</th><th class="num">Leads</th><th class="num">Custo/lead</th><th class="num">CTR</th><th class="num">CPM</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="empty">Nada no período.</td></tr>') + "</tbody></table></div></section>";
     return '<div class="rel">' + hero + cards + '<div class="grid">' + alertas + insight + lojasHtml + dias + mods + conjHtml + "</div>" + (r.nota ? '<p class="rel-foot">' + esc(r.nota) + "</p>" : "") + "</div>";
   }
+
+  // PERÍODO LIVRE: soma os relatórios diários do cliente entre duas datas (e compara com o mesmo número de dias antes)
+  const relIso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const relAdd = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return relIso(d); };
+  const relDias = (de, ate) => Math.round((new Date(ate + "T12:00:00") - new Date(de + "T12:00:00")) / 864e5) + 1;
+  function relDiarios(cid, de, ate) {
+    const m = {};
+    (S.relatorios || []).forEach((r) => { if (r.clientId === cid && r.tipo === "diario" && r.de >= de && r.de <= ate && (!m[r.de] || (r.criado || "") > (m[r.de].criado || ""))) m[r.de] = r; });
+    return Object.keys(m).sort().map((k) => m[k]);
+  }
+  function relMesclar(lista, chave, somar, depois) {
+    const m = new Map();
+    lista.forEach((x) => { const k = chave(x); const a = m.get(k); if (!a) { const c = Object.assign({}, x); somar(c, null, x); m.set(k, c); } else { somar(a, x); a.status = x.status || a.status; } });
+    return [...m.values()].map((x) => (depois ? depois(x) : x));
+  }
+  // CTR e CPM do período: refaz impressões e cliques a partir de gasto, CPM e CTR de cada dia
+  const relImp = (c) => (c.cpm ? (c.gasto * 1000) / c.cpm : 0);
+  function relConjSoma(campo) {
+    return (a, x, first) => { const src = x || first; const imp = relImp(src), clk = (imp * (src.ctr || 0)) / 100;
+      if (!x) { a._imp = imp; a._clk = clk; return; }
+      a.gasto += x.gasto || 0; a[campo] = (a[campo] || 0) + (x[campo] || 0); a._imp += imp; a._clk += clk; };
+  }
+  function relConjFim(campo, custo) {
+    return (c) => { c.gasto = Math.round(c.gasto * 100) / 100; c[custo] = c[campo] ? Math.round((c.gasto / c[campo]) * 100) / 100 : null;
+      c.ctr = c._imp ? Math.round((c._clk / c._imp) * 10000) / 100 : 0; c.cpm = c._imp ? Math.round((c.gasto / c._imp) * 100000) / 100 : 0; delete c._imp; delete c._clk; delete c.selo; return c; };
+  }
+  function relAgregar(cid, de, ate) {
+    const ds = relDiarios(cid, de, ate);
+    if (!ds.length) return null;
+    const n = relDias(de, ate), pde = relAdd(de, -n), pate = relAdd(de, -1);
+    const ps = relDiarios(cid, pde, pate), prevOk = ps.length === n;
+    const ult = ds[ds.length - 1], sum = (arr, f) => arr.reduce((a, x) => a + (f(x) || 0), 0);
+    const base = { id: "periodo_" + cid + "_" + de + "_" + ate, clientId: cid, tipo: "periodo", de, ate, fim: ate, parcial: false, criado: ult.criado, modelo: ult.modelo, cliente: ult.cliente, contas: ult.contas, ritmo: ult.ritmo,
+      alertas: [], leitura: "", recomendacoes: [], cobertura: { tem: ds.length, total: n, faltam: n - ds.length },
+      nota: (ult.nota || "") + " Período montado com a soma dos relatórios diários." };
+    if (ult.modelo === "geral") {
+      const T = ["lead", "conversa", "clique"], res = {}, gpt = {}, ant = { gasto: 0 };
+      T.forEach((t) => { res[t] = sum(ds, (d) => (d.kpis.resultados || {})[t]); gpt[t] = Math.round(sum(ds, (d) => (d.kpis.gastoPorTipo || {})[t]) * 100) / 100; });
+      const gasto = Math.round(sum(ds, (d) => d.kpis.gasto) * 100) / 100, principal = T.slice().sort((a, b) => gpt[b] - gpt[a])[0];
+      if (prevOk) { ant.gasto = sum(ps, (d) => d.kpis.gasto); T.forEach((t) => { ant[t] = sum(ps, (d) => (d.kpis.resultados || {})[t]); }); }
+      const custo = {}; T.forEach((t) => { custo[t] = res[t] ? Math.round((gpt[t] / res[t]) * 100) / 100 : null; });
+      const gAnt = {}; if (prevOk) ps.forEach((d) => (d.grupos || []).forEach((g) => { const k = g.conta + "|" + g.nome; gAnt[k] = (gAnt[k] || 0) + (g.resultados || 0); }));
+      const grupos = relMesclar(ds.flatMap((d) => d.grupos || []), (g) => g.conta + "|" + g.nome, (a, x) => { if (!x) return; a.gasto += x.gasto || 0; a.resultados += x.resultados || 0; },
+        (g) => Object.assign(g, { gasto: Math.round(g.gasto * 100) / 100, custo: g.resultados ? Math.round((g.gasto / g.resultados) * 100) / 100 : null, antes: prevOk ? gAnt[g.conta + "|" + g.nome] || 0 : null }));
+      const conjuntos = relMesclar(ds.flatMap((d) => d.conjuntos || []), (c) => c.conta + "|" + c.grupo + "|" + c.nome, relConjSoma("resultados"), relConjFim("resultados", "custo"))
+        .sort((a, b) => (a.grupo < b.grupo ? -1 : a.grupo > b.grupo ? 1 : b.gasto - a.gasto));
+      const porConta = relMesclar(ds.flatMap((d) => d.porConta || []), (c) => c.conta, (a, x) => { if (!x) { a.resultados = Object.assign({}, a.resultados); return; } a.gasto += x.gasto || 0; T.forEach((t) => { a.resultados[t] = (a.resultados[t] || 0) + ((x.resultados || {})[t] || 0); }); },
+        (c) => { const pr = c.principal || principal; return Object.assign(c, { gasto: Math.round(c.gasto * 100) / 100, custo: c.resultados[pr] ? Math.round((c.gasto / c.resultados[pr]) * 100) / 100 : null, campanhas: grupos.filter((g) => g.conta === c.conta).length }); });
+      return Object.assign(base, { porConta, kpis: { gasto, impressoes: sum(ds, (d) => d.kpis.impressoes), principal, resultados: res, custo, gastoPorTipo: gpt, antes: prevOk ? ant : {} },
+        grupos, conjuntos, serie: ds.map((d) => ({ dia: d.de, gasto: d.kpis.gasto, lead: (d.kpis.resultados || {}).lead || 0, conversa: (d.kpis.resultados || {}).conversa || 0, clique: (d.kpis.resultados || {}).clique || 0 })) });
+    }
+    // Moto & Cia
+    const K = ["leadsCons", "leadsFin", "gastoCons", "gastoFin", "gastoWpp", "conversasWpp", "gastoWppFin", "conversasWppFin"], k = {};
+    K.forEach((f) => { k[f] = sum(ds, (d) => d.kpis[f]); if (/^gasto/.test(f)) k[f] = Math.round(k[f] * 100) / 100; });
+    k.leads = k.leadsCons + k.leadsFin;
+    if (prevOk) { k.leadsAntes = sum(ps, (d) => (d.kpis.leadsCons || 0) + (d.kpis.leadsFin || 0)); k.antesWppFin = sum(ps, (d) => d.kpis.conversasWppFin); }
+    const conjuntos = relMesclar(ds.flatMap((d) => d.conjuntos || []), (c) => c.tipo + "|" + c.loja + "|" + c.nome + "|" + c.campanha, relConjSoma("leads"), relConjFim("leads", "cpl"))
+      .sort((a, b) => (a.tipo + a.loja < b.tipo + b.loja ? -1 : a.tipo + a.loja > b.tipo + b.loja ? 1 : b.gasto - a.gasto));
+    const cpl = (t, loja) => { const cs = conjuntos.filter((c) => c.tipo === t && (!loja || c.loja === loja)); const l = sum(cs, (c) => c.leads); return l ? Math.round((sum(cs, (c) => c.gasto) / l) * 100) / 100 : null; };
+    k.cplCons = cpl("cons"); k.cplFin = cpl("fin");
+    const lAnt = {}; if (prevOk) ps.forEach((d) => (d.lojas || []).forEach((l) => { lAnt[l.loja] = (lAnt[l.loja] || 0) + (l.cons || 0) + (l.fin || 0) + (l.finWpp || 0); }));
+    const lojas = relMesclar(ds.flatMap((d) => d.lojas || []), (l) => l.loja, (a, x) => { if (!x) return; ["cons", "fin", "finWpp", "gastoCons", "gastoFin"].forEach((f) => { a[f] = (a[f] || 0) + (x[f] || 0); }); },
+      (l) => Object.assign(l, { antes: prevOk ? lAnt[l.loja] || 0 : 0, cplCons: cpl("cons", l.loja), cplFin: cpl("fin", l.loja) }));
+    const mods = { cons: {}, fin: {} };
+    ds.forEach((d) => ["cons", "fin"].forEach((t) => ((d.modelos || {})[t] || []).forEach((m) => { mods[t][m.modelo] = (mods[t][m.modelo] || 0) + m.n; })));
+    return Object.assign(base, { titulo: "Relatório do período · Moto & Cia", kpis: k, lojas, conjuntos,
+      modelos: { cons: Object.entries(mods.cons).map(([modelo, n]) => ({ modelo, n })).sort((a, b) => b.n - a.n), fin: Object.entries(mods.fin).map(([modelo, n]) => ({ modelo, n })).sort((a, b) => b.n - a.n) },
+      serie: ds.map((d) => ({ dia: d.de, cons: d.kpis.leadsCons || 0, fin: d.kpis.leadsFin || 0, finWpp: d.kpis.conversasWppFin || 0 })) });
+  }
+  function relPeriodo(cid) {
+    const hoje = relIso(new Date()), de = S.relDe || relAdd(hoje, -6), ate = S.relAte || hoje;
+    const ini = de <= ate ? de : ate, fim = de <= ate ? ate : de;
+    const mesIni = hoje.slice(0, 8) + "01", mpIni = relIso(new Date(Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7)) - 2, 1)), mpFim = relAdd(mesIni, -1);
+    const P = [["hoje", "Hoje", hoje, hoje], ["ontem", "Ontem", relAdd(hoje, -1), relAdd(hoje, -1)], ["7", "7 dias", relAdd(hoje, -6), hoje], ["30", "30 dias", relAdd(hoje, -29), hoje], ["mes", "Este mês", mesIni, hoje], ["mp", "Mês passado", mpIni, mpFim]];
+    const r = relAgregar(cid, ini, fim);
+    S.relSint = r;
+    const cob = r && r.cobertura.faltam ? '<span class="cob">' + r.cobertura.tem + " de " + r.cobertura.total + " dias com dados" + "</span>" : "";
+    const barra = '<div class="rel-per rel-noprint">' + (r ? "" : '<div class="seg">' + REL_TIPOS.map(([t, l]) => '<button type="button" data-reltipo="' + t + '" aria-pressed="' + (t === "periodo") + '">' + l + "</button>").join("") + "</div>") +
+      '<span class="k">Período</span><div class="seg">' + P.map(([k, l, a, b]) => '<button type="button" data-relper="' + a + "|" + b + '" aria-pressed="' + (a === ini && b === fim) + '">' + l + "</button>").join("") + "</div>" +
+      '<input type="date" data-relde="1" value="' + ini + '" max="' + hoje + '" aria-label="De"><span class="muted">até</span><input type="date" data-relate="1" value="' + fim + '" max="' + hoje + '" aria-label="Até">' + cob + "</div>";
+    if (!r) return barra + '<p class="empty">Ainda não há relatórios diários entre ' + dShort(ini) + " e " + dShort(fim) + ".</p>";
+    return barra + relRender(r, [r]);
+  }
   function relSection(cid) {
     const all = (S.relatorios || []).filter((r) => r.clientId === cid);
     if (!all.length) return "";
     S.relCid = cid;
     const meses = relMeses(cid), mes = meses.includes(S.relMes) ? S.relMes : meses[0];
     const tipo = S.relTipo || (all.some((r) => r.tipo === "diario") ? "diario" : "semanal");
+    if (tipo === "periodo") return '<div class="rel">' + relPeriodo(cid) + "</div>";
     const lista = relLista(cid, tipo);
     // faixa do mês: resultado acumulado do dia 1 até ontem, e o filtro de mês
     const rm = (S.relatorios || []).find((r) => r.clientId === cid && r.tipo === "mensal" && r.de.slice(0, 7) === mes);
     let acum = "";
     if (rm) {
-      const k = rm.kpis || {};
+      const k = (rm.modelo === "geral" ? rm : relMotoWpp(rm)).kpis || {};
       if (rm.modelo === "geral") { const mn = k.principal || "conversa", n = (k.resultados || {})[mn]; acum = "<span><b>" + num(n) + "</b> " + relUn(mn, n) + "</span><span>" + brl(k.gasto) + " investidos</span><span>" + relCpl((k.custo || {})[mn]) + " por " + REL_T[mn][0] + "</span>"; }
-      else acum = "<span><b>" + num(k.leads) + "</b> leads</span><span>" + num(k.leadsCons) + " consórcio · " + num(k.leadsFin) + " financiamento</span><span>" + brl((k.gastoCons || 0) + (k.gastoFin || 0)) + " em formulário</span>";
+      else acum = "<span><b>" + num(k.leads) + "</b> leads</span><span>" + num(k.leadsCons) + " consórcio · " + num(k.leadsFin) + " financiamento</span><span>" + brl((k.gastoCons || 0) + (k.gastoFin || 0) + (k.gastoWppFin || 0)) + " em leads</span>";
       acum = '<span class="k">' + (rm.parcial ? "No mês até " + dShort(rm.ate) : "No mês") + "</span>" + acum + '<button type="button" class="btn ghost" data-reltipo="mensal">Ver o mês</button>';
     } else acum = '<span class="muted">O resumo do mês aparece aqui depois da próxima atualização diária.</span>';
     const faixa = '<div class="rel-mes"><select data-relmes="1" aria-label="Mês do relatório">' + meses.map((m) => '<option value="' + m + '"' + (m === mes ? " selected" : "") + ">" + esc(relMesNome(m)) + "</option>").join("") + "</select>" + acum + "</div>";
@@ -2796,12 +2895,13 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   function go(view) { S.view = view; S.err = ""; try { localStorage.setItem("nexo-view2", view); } catch (e) {} render(); window.scrollTo(0, 0); }
 
   document.addEventListener("click", async (ev) => {
-    const el = ev.target.closest("[data-relpdf],[data-reltipo],[data-relconta],[data-trrel],[data-relnav],[data-relconj],[data-relall],[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newavulso],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rede],[data-redeall],[data-redeok],[data-fatura],[data-prolabore],[data-limpadup],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
+    const el = ev.target.closest("[data-relpdf],[data-reltipo],[data-relper],[data-relconta],[data-trrel],[data-relnav],[data-relconj],[data-relall],[data-eye],[data-agendacfg],[data-pdf],[data-sendprod],[data-sendaprov],[data-copyaprov],[data-planmode],[data-notif],[data-readall],[data-ideapost],[data-ideadel],[data-fintab],[data-finfilter],[data-barcat],[data-fincfg],[data-newrec],[data-newcat],[data-newavulso],[data-newnota],[data-nota],[data-nfok],[data-newpes],[data-newpescat],[data-pes],[data-newpesrec],[data-pesrec],[data-pestoggle],[data-genprec],[data-doc],[data-newdoc],[data-findrive],[data-plan],[data-pctab],[data-pcm],[data-newpost],[data-newpostplan],[data-newvideo],[data-bulk],[data-exportplan],[data-demwho],[data-newdemc],[data-person],[data-dem],[data-mxedit],[data-mxdeleg],[data-mxdel],[data-medtab],[data-medrole],[data-medstatus],[data-med],[data-editmed],[data-medm],[data-medclient],[data-pcgo],[data-pc],[data-editbrand],[data-rmimg],[data-copy],[data-view],[data-go],[data-new],[data-post],[data-client],[data-traffic],[data-filter],[data-mode],[data-cal],[data-fin],[data-finrow],[data-paytoggle],[data-rede],[data-redeall],[data-redeok],[data-fatura],[data-prolabore],[data-limpadup],[data-rec],[data-genrec],[data-newdate],[data-qmore],[data-qpdf],[data-qsend],[data-dlsave]");
     if (!el || el.closest("dialog")) return;
     const d = el.dataset;
     if (d.demwho) { S.demWho = d.demwho; return render(); }
     if (d.relpdf) return relPrint(d.relpdf);
     if (d.reltipo) { S.relTipo = d.reltipo; S.relId = null; return render(); }
+    if (d.relper) { const [x, y] = d.relper.split("|"); S.relDe = x; S.relAte = y; return render(); }
     if (d.relconj) { S.relConj = d.relconj; return render(); }
     if (d.relall) { S.relAll = !S.relAll; return render(); }
     if (d.relconta !== undefined) { S.relConta = d.relconta || null; return render(); }
@@ -2952,6 +3052,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const ck = ev.target.closest && ev.target.closest("input[data-mck]");
     const pr = ev.target.closest && ev.target.closest("select[data-prio]");
     const t = ev.target;
+    if (t.dataset && (t.dataset.relde || t.dataset.relate) && t.value) { if (t.dataset.relde) S.relDe = t.value; else S.relAte = t.value; render(); return; }
     if (t.dataset && t.dataset.relmes) { S.relMes = t.value; S.relId = null; render(); return; }
     if (t.dataset && t.dataset.psel) { t.checked ? S.psel.add(t.dataset.psel) : S.psel.delete(t.dataset.psel); render(); return; }
     if (t.dataset && t.dataset.pselall) { const [cid, m] = (S.plan || "").split("|"); S.psel = new Set(t.checked ? S.posts.filter((p) => p.clientId === cid && monthOf(p.date) === m).map((p) => p.id) : []); render(); return; }
