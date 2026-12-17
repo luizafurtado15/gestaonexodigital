@@ -1692,12 +1692,24 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   }
   // Moto: o financiamento chega pelo formulário e pelo WhatsApp (campanhas WPP FINAN); soma os dois em leads, lojas e dias
   function relMotoWpp(r) {
-    const k = r.kpis || {};
-    if (!k.conversasWppFin && !(r.serie || []).some((d) => d.finWpp)) return r;
-    const k2 = Object.assign({}, k, { finForm: k.leadsFin || 0, leadsFin: (k.leadsFin || 0) + (k.conversasWppFin || 0) });
-    k2.leads = (k.leadsCons || 0) + k2.leadsFin;
-    if (k.leadsAntes != null) k2.leadsAntes = k.leadsAntes + (k.antesWppFin || 0);
-    return Object.assign({}, r, { kpis: k2, lojas: (r.lojas || []).map((l) => Object.assign({}, l, { fin: (l.fin || 0) + (l.finWpp || 0) })), serie: (r.serie || []).map((d) => Object.assign({}, d, { fin: (d.fin || 0) + (d.finWpp || 0) })) });
+    const k = r.kpis || {}, sr = r.serie || [];
+    const temFin = !!(k.conversasWppFin || sr.some((d) => d.finWpp)), temCons = sr.some((d) => "consWpp" in d);
+    if (!temFin && !temCons) return r;
+    const k2 = Object.assign({}, k, { finForm: k.leadsFin || 0, consForm: k.leadsCons || 0, wppJunto: temCons });
+    if (temFin) k2.leadsFin = (k.leadsFin || 0) + (k.conversasWppFin || 0);
+    if (temCons) k2.leadsCons = (k.leadsCons || 0) + (k.conversasWpp || 0);
+    k2.leads = k2.leadsCons + k2.leadsFin;
+    if (k.leadsAntes != null) k2.leadsAntes = k.leadsAntes + (temFin ? k.antesWppFin || 0 : 0) + (temCons ? k.antesWppCons || 0 : 0);
+    const mais = (x, a, b) => Object.assign({}, x, { fin: (x.fin || 0) + (temFin ? x[a] || 0 : 0), cons: (x.cons || 0) + (temCons ? x[b] || 0 : 0) });
+    return Object.assign({}, r, { kpis: k2, lojas: (r.lojas || []).map((l) => mais(l, "finWpp", "consWpp")), serie: sr.map((d) => mais(d, "finWpp", "consWpp")) });
+  }
+  // card de consórcio ou financiamento: total (formulário + WhatsApp), custo médio e cada canal separado
+  function relCardCanal(cor, nome, total, form, cplForm, gForm, conv, gWpp) {
+    const g = (gForm || 0) + (gWpp || 0);
+    return '<div class="rel-card" style="--bar:' + cor + '"><div class="k">' + nome + '</div><div class="n">' + num(total) + '<small>leads</small></div><div class="meta" style="display:grid;gap:4px">' +
+      "<span>Custo médio <b>" + relCpl(total ? g / total : null) + "</b> · gasto <b>" + brl(g) + "</b></span>" +
+      "<span>Formulário <b>" + num(form) + "</b> · " + relCpl(cplForm) + " por lead</span>" +
+      "<span>WhatsApp <b>" + num(conv) + "</b> conversas · " + relCpl(conv ? gWpp / conv : null) + " por conversa</span></div></div>";
   }
   function relHtml(r, lista) {
     r = relMotoWpp(r);
@@ -1710,16 +1722,16 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const maxL = Math.max(1, ...lojas.map((l) => l.cons + l.fin));
     const hero = '<header class="rel-hero"><div style="position:relative;z-index:1"><div class="k">' + "Moto & Cia · " + esc(relRotulo(r)) + "</div>" +
       '<div class="big">' + num(k.leads) + "<small>leads</small></div>" +
-      '<div class="sub"><span><i style="background:var(--rc)"></i>' + num(k.leadsCons) + " consórcio</span><span><i style=\"background:var(--rf)\"></i>" + num(k.leadsFin) + " financiamento</span>" + (k.conversasWpp ? "<span>+ " + num(k.conversasWpp) + " conversas no WhatsApp do consórcio</span>" : "") +
+      '<div class="sub"><span><i style="background:var(--rc)"></i>' + num(k.leadsCons) + " consórcio</span><span><i style=\"background:var(--rf)\"></i>" + num(k.leadsFin) + " financiamento</span>" + (!k.wppJunto && k.conversasWpp ? "<span>+ " + num(k.conversasWpp) + " conversas no WhatsApp do consórcio</span>" : "") +
       (k.leadsAntes ? '<span class="rel-delta">' + relDelta(k.leads, k.leadsAntes).replace(/class="(up|down|flat)"/, 'style="color:#fff"') + " vs " + unid + "</span>" : "") + "</div></div>" +
       relCtl(r, lista, idx) + "</header>";
     const card = (bar, label, n, unit, meta) => '<div class="rel-card" style="--bar:' + bar + '"><div class="k">' + label + '</div><div class="n">' + n + (unit ? "<small>" + unit + "</small>" : "") + '</div><div class="meta">' + meta + "</div></div>";
     const cards = '<div class="rel-cards">' +
-      card("var(--rc)", "Consórcio", num(k.leadsCons), "leads", "<span>Gasto <b>" + brl(k.gastoCons) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplCons) + "</b></span>") +
-      (k.conversasWppFin || k.gastoWppFin
-        ? card("var(--rf)", "Financiamento", num(k.leadsFin), "leads", "<span>Formulário <b>" + num(k.finForm != null ? k.finForm : k.leadsFin) + "</b> · " + relCpl(k.cplFin) + "</span><span>WhatsApp <b>" + num(k.conversasWppFin) + "</b> conversas · " + relCpl(k.conversasWppFin ? k.gastoWppFin / k.conversasWppFin : null) + "</span><span>Gasto <b>" + brl((k.gastoFin || 0) + (k.gastoWppFin || 0)) + "</b></span>")
+      (k.wppJunto ? relCardCanal("var(--rc)", "Consórcio", k.leadsCons, k.consForm, k.cplCons, k.gastoCons, k.conversasWpp, k.gastoWpp)
+        : card("var(--rc)", "Consórcio", num(k.leadsCons), "leads", "<span>Gasto <b>" + brl(k.gastoCons) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplCons) + "</b></span>")) +
+      (k.conversasWppFin || k.gastoWppFin ? relCardCanal("var(--rf)", "Financiamento", k.leadsFin, k.finForm != null ? k.finForm : k.leadsFin, k.cplFin, k.gastoFin, k.conversasWppFin, k.gastoWppFin)
         : card("var(--rf)", "Financiamento", num(k.leadsFin), "leads", "<span>Gasto <b>" + brl(k.gastoFin) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplFin) + "</b></span>")) +
-      (k.gastoWpp ? card("var(--rw)", "WhatsApp (consórcio)", num(k.conversasWpp), "conversas", "<span>Gasto <b>" + brl(k.gastoWpp) + "</b></span><span>Por conversa <b>" + relCpl(k.conversasWpp ? k.gastoWpp / k.conversasWpp : null) + "</b></span>") : "") +
+      (!k.wppJunto && k.gastoWpp ? card("var(--rw)", "WhatsApp (consórcio)", num(k.conversasWpp), "conversas", "<span>Gasto <b>" + brl(k.gastoWpp) + "</b></span><span>Por conversa <b>" + relCpl(k.conversasWpp ? k.gastoWpp / k.conversasWpp : null) + "</b></span>") : "") +
       '<div class="rel-card" style="--bar:' + (over ? "var(--bad)" : "var(--teal-a)") + '"><div class="k">Verba do mês</div><div class="n" style="font-size:22px">' + brl(rt.gastoMes) + '<small>de ' + brl(rt.total) + '</small></div><div class="rel-meter' + (over ? " over" : "") + '"><span style="width:' + pct.toFixed(0) + '%"></span></div><div class="meta"><span>Cabe <b>' + brl(rt.porDia) + "</b>/dia até o fim do mês</span><span>Média 3 dias <b class=\"" + (over ? "down" : "up") + '">' + brl(rt.media3) + "</b></span></div></div></div>";
     const lojasHtml = '<section class="panel c7"><div class="ph"><h2>Leads por loja</h2><div class="rel-legend"><span><i style="background:var(--rc)"></i>Consórcio</span><span><i style="background:var(--rf)"></i>Financiamento</span></div></div><div class="rel-lojas">' +
       lojas.map((l) => { const t = l.cons + l.fin, wc = (l.cons / maxL) * 100, wf = (l.fin / maxL) * 100;
@@ -1794,19 +1806,19 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const K = ["leadsCons", "leadsFin", "gastoCons", "gastoFin", "gastoWpp", "conversasWpp", "gastoWppFin", "conversasWppFin"], k = {};
     K.forEach((f) => { k[f] = sum(ds, (d) => d.kpis[f]); if (/^gasto/.test(f)) k[f] = Math.round(k[f] * 100) / 100; });
     k.leads = k.leadsCons + k.leadsFin;
-    if (prevOk) { k.leadsAntes = sum(ps, (d) => (d.kpis.leadsCons || 0) + (d.kpis.leadsFin || 0)); k.antesWppFin = sum(ps, (d) => d.kpis.conversasWppFin); }
+    if (prevOk) { k.leadsAntes = sum(ps, (d) => (d.kpis.leadsCons || 0) + (d.kpis.leadsFin || 0)); k.antesWppFin = sum(ps, (d) => d.kpis.conversasWppFin); k.antesWppCons = sum(ps, (d) => d.kpis.conversasWpp); }
     const conjuntos = relMesclar(ds.flatMap((d) => d.conjuntos || []), (c) => c.tipo + "|" + c.loja + "|" + c.nome + "|" + c.campanha, relConjSoma("leads"), relConjFim("leads", "cpl"))
       .sort((a, b) => (a.tipo + a.loja < b.tipo + b.loja ? -1 : a.tipo + a.loja > b.tipo + b.loja ? 1 : b.gasto - a.gasto));
     const cpl = (t, loja) => { const cs = conjuntos.filter((c) => c.tipo === t && (!loja || c.loja === loja)); const l = sum(cs, (c) => c.leads); return l ? Math.round((sum(cs, (c) => c.gasto) / l) * 100) / 100 : null; };
     k.cplCons = cpl("cons"); k.cplFin = cpl("fin");
-    const lAnt = {}; if (prevOk) ps.forEach((d) => (d.lojas || []).forEach((l) => { lAnt[l.loja] = (lAnt[l.loja] || 0) + (l.cons || 0) + (l.fin || 0) + (l.finWpp || 0); }));
-    const lojas = relMesclar(ds.flatMap((d) => d.lojas || []), (l) => l.loja, (a, x) => { if (!x) return; ["cons", "fin", "finWpp", "gastoCons", "gastoFin"].forEach((f) => { a[f] = (a[f] || 0) + (x[f] || 0); }); },
+    const lAnt = {}; if (prevOk) ps.forEach((d) => (d.lojas || []).forEach((l) => { lAnt[l.loja] = (lAnt[l.loja] || 0) + (l.cons || 0) + (l.fin || 0) + (l.finWpp || 0) + (l.consWpp || 0); }));
+    const lojas = relMesclar(ds.flatMap((d) => d.lojas || []), (l) => l.loja, (a, x) => { if (!x) return; ["cons", "fin", "finWpp", "consWpp", "gastoCons", "gastoFin"].forEach((f) => { a[f] = (a[f] || 0) + (x[f] || 0); }); },
       (l) => Object.assign(l, { antes: prevOk ? lAnt[l.loja] || 0 : 0, cplCons: cpl("cons", l.loja), cplFin: cpl("fin", l.loja) }));
     const mods = { cons: {}, fin: {} };
     ds.forEach((d) => ["cons", "fin"].forEach((t) => ((d.modelos || {})[t] || []).forEach((m) => { mods[t][m.modelo] = (mods[t][m.modelo] || 0) + m.n; })));
     return Object.assign(base, { titulo: "Relatório do período · Moto & Cia", kpis: k, lojas, conjuntos,
       modelos: { cons: Object.entries(mods.cons).map(([modelo, n]) => ({ modelo, n })).sort((a, b) => b.n - a.n), fin: Object.entries(mods.fin).map(([modelo, n]) => ({ modelo, n })).sort((a, b) => b.n - a.n) },
-      serie: ds.map((d) => ({ dia: d.de, cons: d.kpis.leadsCons || 0, fin: d.kpis.leadsFin || 0, finWpp: d.kpis.conversasWppFin || 0 })) });
+      serie: ds.map((d) => ({ dia: d.de, cons: d.kpis.leadsCons || 0, fin: d.kpis.leadsFin || 0, finWpp: d.kpis.conversasWppFin || 0, consWpp: d.kpis.conversasWpp || 0 })) });
   }
   function relPeriodo(cid) {
     const hoje = relIso(new Date()), de = S.relDe || relAdd(hoje, -6), ate = S.relAte || hoje;
@@ -1836,7 +1848,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     if (rm) {
       const k = (rm.modelo === "geral" ? rm : relMotoWpp(rm)).kpis || {};
       if (rm.modelo === "geral") { const mn = k.principal || "conversa", n = (k.resultados || {})[mn]; acum = "<span><b>" + num(n) + "</b> " + relUn(mn, n) + "</span><span>" + brl(k.gasto) + " investidos</span><span>" + relCpl((k.custo || {})[mn]) + " por " + REL_T[mn][0] + "</span>"; }
-      else acum = "<span><b>" + num(k.leads) + "</b> leads</span><span>" + num(k.leadsCons) + " consórcio · " + num(k.leadsFin) + " financiamento</span><span>" + brl((k.gastoCons || 0) + (k.gastoFin || 0) + (k.gastoWppFin || 0)) + " em leads</span>";
+      else acum = "<span><b>" + num(k.leads) + "</b> leads</span><span>" + num(k.leadsCons) + " consórcio · " + num(k.leadsFin) + " financiamento</span><span>" + brl((k.gastoCons || 0) + (k.gastoFin || 0) + (k.gastoWppFin || 0) + (k.wppJunto ? k.gastoWpp || 0 : 0)) + " em leads</span>";
       acum = '<span class="k">' + (rm.parcial ? "No mês até " + dShort(rm.ate) : "No mês") + "</span>" + acum + '<button type="button" class="btn ghost" data-reltipo="mensal">Ver o mês</button>';
     } else acum = '<span class="muted">O resumo do mês aparece aqui depois da próxima atualização diária.</span>';
     const faixa = '<div class="rel-mes"><select data-relmes="1" aria-label="Mês do relatório">' + meses.map((m) => '<option value="' + m + '"' + (m === mes ? " selected" : "") + ">" + esc(relMesNome(m)) + "</option>").join("") + "</select>" + acum + "</div>";
