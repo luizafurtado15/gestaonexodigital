@@ -1709,10 +1709,14 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
   // card de consórcio ou financiamento: total (formulário + WhatsApp), custo médio e cada canal separado
   function relCardCanal(cor, nome, total, form, cplForm, gForm, conv, gWpp) {
     const g = (gForm || 0) + (gWpp || 0);
-    return '<div class="rel-card" style="--bar:' + cor + '"><div class="k">' + nome + '</div><div class="n">' + num(total) + '<small>leads</small></div><div class="meta" style="display:grid;gap:4px">' +
+    const bloco = (rot, n) => '<div style="flex:1;min-width:0"><div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7">' + rot + '</div><div style="font-size:26px;font-weight:800;line-height:1.15">' + num(n) + "</div></div>";
+    return '<div class="rel-card" style="--bar:' + cor + '"><div class="k">' + nome + '</div><div class="n">' + num(total) + '<small>leads no total</small></div>' +
+      '<div style="display:flex;gap:14px;margin:8px 0 10px;padding:10px 0;border-top:1px solid rgba(127,127,127,.22);border-bottom:1px solid rgba(127,127,127,.22)">' +
+      bloco("WhatsApp", conv) + '<div style="width:1px;background:rgba(127,127,127,.3)"></div>' + bloco("Formulário", form) + "</div>" +
+      '<div class="meta" style="display:grid;gap:4px">' +
       "<span>Custo médio <b>" + relCpl(total ? g / total : null) + "</b> · gasto <b>" + brl(g) + "</b></span>" +
-      "<span>Formulário <b>" + num(form) + "</b> · " + relCpl(cplForm) + " por lead</span>" +
-      "<span>WhatsApp <b>" + num(conv) + "</b> conversas · " + relCpl(conv ? gWpp / conv : null) + " por conversa</span></div></div>";
+      "<span>WhatsApp <b>" + relCpl(conv ? gWpp / conv : null) + "</b> por conversa · gasto " + brl(gWpp || 0) + "</span>" +
+      "<span>Formulário <b>" + relCpl(cplForm) + "</b> por lead · gasto " + brl(gForm || 0) + "</span></div></div>";
   }
   function relHtml(r, lista) {
     r = relMotoWpp(r);
