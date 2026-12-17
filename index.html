@@ -1695,13 +1695,15 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const maxL = Math.max(1, ...lojas.map((l) => l.cons + l.fin));
     const hero = '<header class="rel-hero"><div style="position:relative;z-index:1"><div class="k">' + "Moto & Cia · " + esc(relRotulo(r)) + "</div>" +
       '<div class="big">' + num(k.leads) + "<small>leads</small></div>" +
-      '<div class="sub"><span><i style="background:var(--rc)"></i>' + num(k.leadsCons) + " consórcio</span><span><i style=\"background:var(--rf)\"></i>" + num(k.leadsFin) + " financiamento</span>" +
+      '<div class="sub"><span><i style="background:var(--rc)"></i>' + num(k.leadsCons) + " consórcio</span><span><i style=\"background:var(--rf)\"></i>" + num(k.leadsFin) + " financiamento</span>" + (k.conversasWppFin || k.conversasWpp ? "<span>+ " + num((k.conversasWpp || 0) + (k.conversasWppFin || 0)) + " conversas no WhatsApp</span>" : "") +
       (k.leadsAntes ? '<span class="rel-delta">' + relDelta(k.leads, k.leadsAntes).replace(/class="(up|down|flat)"/, 'style="color:#fff"') + " vs " + unid + "</span>" : "") + "</div></div>" +
       relCtl(r, lista, idx) + "</header>";
     const card = (bar, label, n, unit, meta) => '<div class="rel-card" style="--bar:' + bar + '"><div class="k">' + label + '</div><div class="n">' + n + (unit ? "<small>" + unit + "</small>" : "") + '</div><div class="meta">' + meta + "</div></div>";
     const cards = '<div class="rel-cards">' +
       card("var(--rc)", "Consórcio", num(k.leadsCons), "leads", "<span>Gasto <b>" + brl(k.gastoCons) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplCons) + "</b></span>") +
-      card("var(--rf)", "Financiamento", num(k.leadsFin), "leads", "<span>Gasto <b>" + brl(k.gastoFin) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplFin) + "</b></span>") +
+      (k.conversasWppFin || k.gastoWppFin
+        ? card("var(--rf)", "Financiamento", num((k.leadsFin || 0) + (k.conversasWppFin || 0)), "contatos", "<span>Formulário <b>" + num(k.leadsFin) + "</b> · " + relCpl(k.cplFin) + "</span><span>WhatsApp <b>" + num(k.conversasWppFin) + "</b> conversas · " + relCpl(k.conversasWppFin ? k.gastoWppFin / k.conversasWppFin : null) + "</span><span>Gasto <b>" + brl((k.gastoFin || 0) + (k.gastoWppFin || 0)) + "</b></span>")
+        : card("var(--rf)", "Financiamento", num(k.leadsFin), "leads", "<span>Gasto <b>" + brl(k.gastoFin) + "</b></span><span>Custo por lead <b>" + relCpl(k.cplFin) + "</b></span>")) +
       (k.gastoWpp ? card("var(--rw)", "WhatsApp (consórcio)", num(k.conversasWpp), "conversas", "<span>Gasto <b>" + brl(k.gastoWpp) + "</b></span><span>Por conversa <b>" + relCpl(k.conversasWpp ? k.gastoWpp / k.conversasWpp : null) + "</b></span>") : "") +
       '<div class="rel-card" style="--bar:' + (over ? "var(--bad)" : "var(--teal-a)") + '"><div class="k">Verba do mês</div><div class="n" style="font-size:22px">' + brl(rt.gastoMes) + '<small>de ' + brl(rt.total) + '</small></div><div class="rel-meter' + (over ? " over" : "") + '"><span style="width:' + pct.toFixed(0) + '%"></span></div><div class="meta"><span>Cabe <b>' + brl(rt.porDia) + "</b>/dia até o fim do mês</span><span>Média 3 dias <b class=\"" + (over ? "down" : "up") + '">' + brl(rt.media3) + "</b></span></div></div></div>";
     const lojasHtml = '<section class="panel c7"><div class="ph"><h2>Leads por loja</h2><div class="rel-legend"><span><i style="background:var(--rc)"></i>Consórcio</span><span><i style="background:var(--rf)"></i>Financiamento</span></div></div><div class="rel-lojas">' +
