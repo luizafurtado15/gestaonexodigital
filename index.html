@@ -1722,7 +1722,7 @@ button.barrow:hover, button.barrow.open { background: var(--soft); }
     const maxL = Math.max(1, ...lojas.map((l) => l.cons + l.fin));
     const hero = '<header class="rel-hero"><div style="position:relative;z-index:1"><div class="k">' + "Moto & Cia · " + esc(relRotulo(r)) + "</div>" +
       '<div class="big">' + num(k.leads) + "<small>leads</small></div>" +
-      '<div class="sub"><span><i style="background:var(--rc)"></i>' + num(k.leadsCons) + " consórcio</span><span><i style=\"background:var(--rf)\"></i>" + num(k.leadsFin) + " financiamento</span>" + (!k.wppJunto && k.conversasWpp ? "<span>+ " + num(k.conversasWpp) + " conversas no WhatsApp do consórcio</span>" : "") +
+      '<div class="sub"><span><i style="background:var(--rc)"></i>' + num(k.leadsCons) + " consórcio</span><span><i style=\"background:var(--rf)\"></i>" + num(k.leadsFin) + " financiamento</span>" + (k.wppJunto && k.leads ? "<span>Custo médio geral <b>" + relCpl(((k.gastoCons || 0) + (k.gastoWpp || 0) + (k.gastoFin || 0) + (k.gastoWppFin || 0)) / k.leads) + "</b> por lead</span>" : "") + (!k.wppJunto && k.conversasWpp ? "<span>+ " + num(k.conversasWpp) + " conversas no WhatsApp do consórcio</span>" : "") +
       (k.leadsAntes ? '<span class="rel-delta">' + relDelta(k.leads, k.leadsAntes).replace(/class="(up|down|flat)"/, 'style="color:#fff"') + " vs " + unid + "</span>" : "") + "</div></div>" +
       relCtl(r, lista, idx) + "</header>";
     const card = (bar, label, n, unit, meta) => '<div class="rel-card" style="--bar:' + bar + '"><div class="k">' + label + '</div><div class="n">' + n + (unit ? "<small>" + unit + "</small>" : "") + '</div><div class="meta">' + meta + "</div></div>";
